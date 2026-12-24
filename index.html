@@ -1394,6 +1394,7 @@
 
   let openSuspectId = null;
   let armedChoice = null;
+  let justAnsweredId = null;
   let filterMode = "all"; // all | pending | done
   let activeTypewriter = null;
   let viewObserver = null;
@@ -1464,7 +1465,7 @@
 
     const filtered = SUSPECTS.filter((s) => {
       const done = typeof state[s.id] === "number";
-      if (filterMode === "pending") return !done;
+      if (filterMode === "pending") return !done || s.id === justAnsweredId;
       if (filterMode === "done") return done;
       return true;
     });
@@ -1492,7 +1493,7 @@
         const hasAnswered = (typeof chosenIdx === "number" && s.questions[chosenIdx]);
         const isOpen = openSuspectId === s.id;
         html += `
-          <article class="suspect-row${hasAnswered ? " is-closed" : ""}${isOpen ? " is-open" : ""}" id="row_${s.id}" data-id="${s.id}">
+          <article class="suspect-row${hasAnswered ? " is-closed" : ""}${isOpen ? " is-open in-view" : ""}" id="row_${s.id}" data-id="${s.id}">
             <span class="spine-node" aria-hidden="true"></span>
             <div class="suspect-card" id="card_${s.id}">
               <button class="suspect-head" type="button" data-toggle="${s.id}" aria-expanded="${isOpen}">
@@ -1553,6 +1554,7 @@
         filterMode = b.dataset.filter;
         openSuspectId = null;
         armedChoice = null;
+        justAnsweredId = null;
         renderOitiva();
       });
     });
@@ -1562,8 +1564,9 @@
       btn.addEventListener("click", () => {
         const id = btn.dataset.toggle;
         const card = document.getElementById("card_" + id);
-        if (openSuspectId === id) { openSuspectId = null; armedChoice = null; playTick(130, 0.024, 0.02); }
+        if (openSuspectId === id) { openSuspectId = null; armedChoice = null; justAnsweredId = null; playTick(130, 0.024, 0.02); }
         else {
+          if (justAnsweredId && justAnsweredId !== id) justAnsweredId = null;
           openSuspectId = id; armedChoice = null; playTick(190, 0.03, 0.028);
           if (card && !REDUCED_MOTION) { card.classList.remove("sweeping"); void card.offsetWidth; card.classList.add("sweeping"); }
           setTimeout(() => {
@@ -1603,7 +1606,7 @@
         }
         setTimeout(() => {
           const st = loadState(); st[sId] = qi; saveState(st);
-          armedChoice = null; openSuspectId = sId;
+          armedChoice = null; openSuspectId = sId; justAnsweredId = sId;
           renderOitiva(sId);
         }, REDUCED_MOTION ? 0 : 300);
       });
@@ -1613,6 +1616,16 @@
       const s = SUSPECTS.find(x => x.id === animateFor);
       const ans = document.getElementById("ans_" + animateFor);
       if (s && ans && typeof state[animateFor] === "number") revealAnswer(ans, s.questions[state[animateFor]].a);
+      const row = document.getElementById("row_" + animateFor);
+      if (row) {
+        row.classList.add("in-view");
+        setTimeout(() => {
+          const r = row.getBoundingClientRect();
+          if (r.top < 78 || r.bottom > window.innerHeight - 28) {
+            row.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "nearest" });
+          }
+        }, 60);
+      }
     }
 
     footerAction.innerHTML = `<button class="reset-link" type="button" id="openReset">Reiniciar sessão (organizador)</button>`;
@@ -1655,7 +1668,7 @@
   document.getElementById("resetOk").addEventListener("click", () => {
     if (document.getElementById("pinInput").value.trim() === ORG_PIN) {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      openSuspectId = null; armedChoice = null; filterMode = "all";
+      openSuspectId = null; armedChoice = null; justAnsweredId = null; filterMode = "all";
       document.getElementById("resetModal").classList.remove("show");
       renderOitiva();
     } else document.getElementById("pinErr").style.display = "block";
