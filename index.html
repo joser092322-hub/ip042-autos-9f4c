@@ -2,501 +2,1045 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#060b08">
 <title>SISP-Cariri • IP 042/2026 — Terminal Forense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e1013;
-    --panel: #15181d;
-    --paper: #f2eee4;
-    --paper-dim: #e5dfd1;
-    --ink: #141619;
-    --muted: #8b909a;
-    --crimson: #8f1a1a;
-    --crimson-bright: #b82929;
-    --line: #2a2f38;
-    --ok: #2c5e3b;
+    --abyss: #060b08;
+    --bg: #08100c;
+    --surface: #0e1a13;
+    --surface-2: #122119;
+    --surface-3: #172b20;
+    --border: #1e3528;
+    --border-strong: #2d513d;
+    --emerald: #4e9a6f;
+    --emerald-bright: #78c499;
+    --emerald-dim: rgba(78, 154, 111, 0.14);
+    --emerald-glow: rgba(114, 184, 144, 0.22);
+    --text: #e5ede7;
+    --text-soft: #c5d4c9;
+    --muted: #8ca394;
+    --muted-deep: #5d7466;
+    --amber: #b89c64;
+    --amber-soft: rgba(184, 156, 100, 0.12);
+    --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --font-mono: "JetBrains Mono", "Courier New", Courier, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --mx: 50%;
+    --my: 18%;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    background: var(--bg);
-    color: #e9e4da;
-    font-family: "Courier New", Courier, monospace;
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background: var(--abyss);
+    color: var(--text);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
     min-height: 100vh;
-    line-height: 1.45;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(30, 62, 44, 0.42), transparent 65%),
+      linear-gradient(180deg, #060b08 0%, #09120d 45%, #060b08 100%);
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.55;
+    overflow-x: hidden;
+    position: relative;
   }
-  .wrap {
-    max-width: 560px;
+
+  /* Atmospheric vignette + subtle film grain + desk lamp beam */
+  .atmo-beam {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: radial-gradient(520px circle at var(--mx) var(--my), rgba(78, 154, 111, 0.085), transparent 68%);
+    transition: opacity 0.4s var(--ease);
+  }
+  .atmo-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(2, 5, 3, 0.72) 100%);
+  }
+  .atmo-grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0.036;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Sticky Glass HUD */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(6, 11, 8, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .hud-inner {
+    max-width: 600px;
     margin: 0 auto;
-    padding: 0 0 42px 0;
+    padding: 11px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .class-bar {
-    background: #5e1010;
-    color: #f6efe3;
-    font-size: 9.5px;
-    font-weight: 700;
+  .hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
     letter-spacing: 0.14em;
-    text-align: center;
-    padding: 6px 8px;
     text-transform: uppercase;
-    border-bottom: 1px solid #9f2d2d;
+    color: var(--muted);
   }
-  .top-head {
-    padding: 16px 16px 12px 16px;
-    border-bottom: 1px solid var(--line);
-    background: linear-gradient(180deg, #171a20 0%, #101216 100%);
+  .hud-brand svg {
+    width: 17px;
+    height: 17px;
+    color: var(--emerald-bright);
+    flex-shrink: 0;
   }
-  .top-org {
+  .hud-brand strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .hud-pill {
+    font-family: var(--font-mono);
     font-size: 10px;
-    color: #c84b4b;
+    letter-spacing: 0.08em;
+    color: var(--emerald-bright);
+    background: rgba(78, 154, 111, 0.1);
+    border: 1px solid var(--border-strong);
+    padding: 4px 9px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald-bright);
+    box-shadow: 0 0 8px var(--emerald-bright);
+  }
+  .hud-progress {
+    height: 2px;
+    width: 100%;
+    background: rgba(30, 53, 40, 0.55);
+    overflow: hidden;
+  }
+  .hud-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #2d513d, var(--emerald-bright));
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 0.1s linear;
+  }
+
+  /* Page shell */
+  .shell {
+    position: relative;
+    z-index: 5;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 26px 18px 56px 18px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 6px 0 22px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+    animation: heroIn 0.55s var(--ease) both;
+  }
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--emerald);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-kicker::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: var(--emerald);
+  }
+  .hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 6.8vw, 36px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .hero-sub {
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    color: var(--muted);
+    margin-top: 9px;
+    max-width: 48ch;
+  }
+  .hero-rule-note {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border-left: 2px solid var(--emerald);
+    background: rgba(18, 33, 25, 0.72);
+  }
+  .hero-rule-note svg {
+    width: 14px;
+    height: 14px;
+    color: var(--emerald-bright);
+    flex-shrink: 0;
+  }
+
+  /* Spine timeline list for suspects */
+  .dossier-list {
+    position: relative;
+    padding-left: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .dossier-list::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(45, 81, 61, 0.25), var(--border-strong) 18%, var(--border-strong) 82%, rgba(45, 81, 61, 0.2));
+  }
+
+  .suspect-row {
+    position: relative;
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.55s var(--ease),
+      transform 0.55s var(--ease),
+      filter 0.35s var(--ease);
+  }
+  .suspect-row.in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Spotlight mode: dim non-active cards cleanly */
+  .dossier-list.has-open .suspect-row:not(.is-open) {
+    opacity: 0.46;
+  }
+  .dossier-list.has-open .suspect-row:not(.is-open):hover {
+    opacity: 0.84;
+  }
+
+  /* Timeline node */
+  .spine-node {
+    position: absolute;
+    left: -26px;
+    top: 23px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--abyss);
+    border: 1.5px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background 0.25s var(--ease);
+    z-index: 2;
+  }
+  .spine-node::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--muted-deep);
+    transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .suspect-row.in-focus .spine-node,
+  .suspect-row.is-open .spine-node {
+    border-color: var(--emerald-bright);
+    box-shadow: 0 0 0 4px rgba(78, 154, 111, 0.14);
+  }
+  .suspect-row.in-focus .spine-node::after,
+  .suspect-row.is-open .spine-node::after {
+    background: var(--emerald-bright);
+    transform: scale(1.15);
+  }
+  .suspect-row.is-closed .spine-node {
+    border-color: var(--amber);
+    background: #17150d;
+  }
+  .suspect-row.is-closed .spine-node::after {
+    background: var(--amber);
+  }
+
+  /* Suspect card */
+  .suspect-card {
+    background: linear-gradient(180deg, rgba(16, 30, 22, 0.94), rgba(11, 21, 15, 0.97));
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.28s var(--ease), box-shadow 0.3s var(--ease), background 0.28s var(--ease);
+  }
+  .suspect-row:hover .suspect-card {
+    border-color: var(--border-strong);
+  }
+  .suspect-row.is-open .suspect-card {
+    border-color: var(--emerald);
+    background: linear-gradient(180deg, rgba(20, 38, 28, 0.98), rgba(12, 23, 17, 0.99));
+    box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(114, 184, 144, 0.12), inset 2px 0 0 var(--emerald-bright);
+  }
+  .suspect-row.is-closed .suspect-card {
+    border-color: rgba(184, 156, 100, 0.34);
+  }
+  .suspect-row.is-closed.is-open .suspect-card {
+    border-color: rgba(184, 156, 100, 0.62);
+    box-shadow: 0 16px 38px -18px rgba(0, 0, 0, 0.9), inset 2px 0 0 var(--amber);
+  }
+
+  /* Subtle one-shot scanline sweep on open */
+  .suspect-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(120, 196, 153, 0.1) 50%, transparent 65%);
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  .suspect-card.sweeping::after {
+    animation: scanSweep 0.65s var(--ease);
+  }
+  @keyframes scanSweep {
+    0% { transform: translateX(-110%); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translateX(110%); opacity: 0; }
+  }
+
+  .suspect-head {
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 15px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    min-height: 62px;
+    font-family: inherit;
+  }
+  .suspect-head:focus-visible {
+    outline: 2px solid var(--emerald-bright);
+    outline-offset: -2px;
+  }
+  .suspect-info { min-width: 0; flex: 1; }
+  .suspect-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
   }
-  .top-title {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 20px;
-    color: #f4efe4;
-    margin-top: 3px;
-    letter-spacing: 0.01em;
-    line-height: 1.2;
+  .suspect-code {
+    color: var(--emerald-bright);
+    font-weight: 600;
   }
-  .top-sub {
+  .suspect-row.is-closed .suspect-code {
+    color: var(--amber);
+  }
+  .suspect-name {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.18;
+    color: var(--text);
+  }
+  .suspect-role {
+    font-family: var(--font-mono);
     font-size: 10.5px;
     color: var(--muted);
-    margin-top: 4px;
+    margin-top: 3px;
+    line-height: 1.35;
   }
-  .main { padding: 14px 14px 0 14px; }
+  .suspect-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .state-chip {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+  }
+  .suspect-row.is-closed .state-chip {
+    border-color: rgba(184, 156, 100, 0.45);
+    color: var(--amber);
+    background: var(--amber-soft);
+  }
+  .chev {
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+    transition: transform 0.28s var(--ease), color 0.22s var(--ease);
+    flex-shrink: 0;
+  }
+  .suspect-row.is-open .chev {
+    transform: rotate(180deg);
+    color: var(--emerald-bright);
+  }
 
-  /* Card styles */
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--crimson-bright);
-    padding: 14px;
-    margin-bottom: 14px;
+  /* Smooth GPU grid collapse/expand */
+  .suspect-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.32s var(--ease);
   }
-  .card.paper {
-    background: var(--paper);
-    color: var(--ink);
-    border-color: #9c9586;
-    border-top: 3px solid var(--ink);
-    font-family: Georgia, "Times New Roman", serif;
+  .suspect-row.is-open .suspect-collapse {
+    grid-template-rows: 1fr;
+  }
+  .suspect-collapse-inner {
+    overflow: hidden;
+  }
+  .suspect-body {
+    padding: 2px 15px 16px 15px;
+    border-top: 1px solid rgba(30, 53, 40, 0.65);
+  }
+
+  /* Questions */
+  .q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 13px;
+  }
+  .q-item {
+    border: 1px solid var(--border);
+    background: rgba(6, 12, 9, 0.72);
+    transition:
+      border-color 0.22s var(--ease),
+      background 0.22s var(--ease),
+      opacity 0.28s var(--ease),
+      transform 0.3s var(--ease);
+    position: relative;
+    overflow: hidden;
+  }
+  .q-item:hover {
+    border-color: var(--border-strong);
+    background: rgba(12, 23, 17, 0.9);
+  }
+  .q-item.armed {
+    border-color: var(--emerald-bright);
+    background: rgba(19, 36, 26, 0.96);
+    box-shadow: 0 0 0 1px rgba(120, 196, 153, 0.16);
+  }
+  .q-item.discarding {
+    opacity: 0.18;
+    transform: translateX(-8px) scale(0.985);
+    pointer-events: none;
+  }
+  .q-item.discarding::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 100%;
+    background: #040705;
+    transform: translateY(-50%) scaleX(0);
+    transform-origin: left center;
+    animation: redactOut 0.3s var(--ease) forwards;
+  }
+  @keyframes redactOut {
+    to { transform: translateY(-50%) scaleX(1); }
+  }
+
+  .q-select {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    text-align: left;
+    padding: 13px 13px;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    cursor: pointer;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.42;
+    min-height: 48px;
+  }
+  .q-select:focus-visible {
+    outline: 2px solid var(--emerald-bright);
+    outline-offset: -2px;
+  }
+  .q-letter {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--emerald-bright);
+    border: 1px solid var(--border-strong);
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+  }
+  .q-item.armed .q-letter {
+    background: var(--emerald);
+    border-color: var(--emerald-bright);
+    color: #050a07;
+  }
+
+  /* Inline confirmation drawer inside armed question */
+  .q-confirm {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.24s var(--ease);
+  }
+  .q-item.armed .q-confirm {
+    grid-template-rows: 1fr;
+  }
+  .q-confirm-inner {
+    overflow: hidden;
+  }
+  .q-confirm-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0 13px 12px 48px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 400px) {
+    .q-confirm-bar { padding: 0 12px 12px 12px; }
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: 0 15px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-soft);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.12s ease;
+  }
+  .btn:hover {
+    border-color: var(--emerald);
+    color: var(--text);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--emerald-bright);
+    outline-offset: 2px;
+  }
+  .btn-primary {
+    background: #1f4d34;
+    border-color: var(--emerald);
+    color: #eef6f0;
+    flex: 1;
+  }
+  .btn-primary:hover {
+    background: #286242;
+    border-color: var(--emerald-bright);
+  }
+
+  /* Recorded testimony */
+  .transcript {
+    margin-top: 13px;
+    animation: revealDoc 0.45s var(--ease) both;
+  }
+  @keyframes revealDoc {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .asked-line {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 9px;
+    border-bottom: 1px dashed var(--border-strong);
+    line-height: 1.48;
+  }
+  .asked-line strong {
+    color: var(--amber);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 9.5px;
+    display: block;
+    margin-bottom: 3px;
+  }
+  .answer-doc {
+    background: linear-gradient(180deg, rgba(19, 27, 22, 0.92), rgba(14, 21, 17, 0.95));
+    border-left: 3px solid var(--amber);
+    padding: 14px 14px;
+    font-family: var(--font-serif);
+    font-size: 16.2px;
+    line-height: 1.62;
+    color: #eef2ee;
+    cursor: pointer;
+  }
+  .scribe-note {
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(184, 156, 100, 0.24);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--amber);
+    line-height: 1.5;
+  }
+  .closed-meta {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-deep);
+  }
+  .closed-meta svg {
+    width: 13px;
+    height: 13px;
+    color: var(--amber);
+  }
+
+  /* Forensic Audio Panels (?v=b, ?v=k, ?v=c) & Portal */
+  .panel {
+    background: linear-gradient(180deg, rgba(16, 30, 22, 0.94), rgba(10, 19, 14, 0.97));
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--emerald);
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    animation: heroIn 0.5s var(--ease) both;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 13px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-bright);
   }
   .meta-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6px 10px;
-    font-size: 10.5px;
-    background: #0d0f12;
-    border: 1px solid #242933;
-    padding: 9px 10px;
-    margin-bottom: 12px;
+    gap: 10px 14px;
+    background: rgba(5, 10, 7, 0.65);
+    border: 1px solid var(--border);
+    padding: 12px;
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
   }
-  .meta-lbl { color: #7e8592; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; display: block; }
-  .meta-val { color: #efeae0; font-weight: 700; }
+  .meta-lbl {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-deep);
+    margin-bottom: 2px;
+  }
+  .meta-val {
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 500;
+  }
 
-  /* Custom forensic audio player */
   .player {
-    background: #0b0d10;
-    border: 1px solid #353b46;
-    padding: 14px 12px;
-    margin: 10px 0 4px 0;
+    background: #060c08;
+    border: 1px solid var(--border-strong);
+    padding: 15px 13px;
   }
   .player-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    font-family: var(--font-mono);
     font-size: 10px;
-    color: #b7bec9;
-    margin-bottom: 10px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 12px;
   }
   .rec-dot {
     display: inline-block;
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: #5c1919;
-    margin-right: 6px;
+    background: var(--muted-deep);
+    margin-right: 7px;
     vertical-align: middle;
   }
   .rec-dot.playing {
-    background: #e23636;
-    box-shadow: 0 0 8px #e23636;
-    animation: pulse 1s infinite;
+    background: var(--emerald-bright);
+    box-shadow: 0 0 10px var(--emerald-bright);
+    animation: breathe 1.2s ease-in-out infinite;
   }
-  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
-
+  @keyframes breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
   .wave {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 36px;
-    gap: 2px;
-    margin-bottom: 10px;
-    padding: 0 2px;
+    height: 40px;
+    gap: 3px;
+    margin-bottom: 12px;
   }
   .wave span {
     flex: 1;
-    background: #2e3440;
+    background: #1b3124;
     border-radius: 1px;
-    transition: background 0.15s;
+    transition: background 0.16s ease, opacity 0.16s ease;
   }
-  .wave span.active { background: #c53333; }
-  .wave span.played { background: #7f2020; }
-
+  .wave span.played { background: var(--emerald); }
+  .wave span.active { background: var(--emerald-bright); box-shadow: 0 0 6px var(--emerald-glow); }
   .player-controls {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 13px;
   }
   .btn-play {
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
-    border: 2px solid #c53333;
-    background: #1b1111;
-    color: #f4efe4;
-    font-size: 18px;
+    border: 1.5px solid var(--emerald);
+    background: #13271c;
+    color: var(--text);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.12s ease;
   }
-  .btn-play:active { transform: scale(0.95); background: #2c1414; }
+  .btn-play:hover {
+    background: #1d3b2a;
+    border-color: var(--emerald-bright);
+  }
+  .btn-play:active { transform: scale(0.95); }
+  .btn-play svg { width: 20px; height: 20px; }
   .seek-wrap { flex: 1; }
   .seek-wrap input[type="range"] {
     width: 100%;
-    accent-color: #c53333;
-    height: 22px;
+    accent-color: var(--emerald-bright);
+    height: 24px;
     cursor: pointer;
   }
   .time-row {
     display: flex;
     justify-content: space-between;
+    font-family: var(--font-mono);
     font-size: 10px;
-    color: #9ba2af;
+    color: var(--muted);
+  }
+  .audio-note {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
   }
   .audio-err {
     display: none;
-    margin-top: 8px;
-    padding: 7px 9px;
-    border: 1px solid #9f2d2d;
-    background: rgba(143,26,26,0.18);
-    font-size: 10px;
-    color: #f4c6c6;
-  }
-
-  /* Badges & notes */
-  .badge {
-    display: inline-block;
-    border: 1px solid #c53333;
-    color: #e68080;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    padding: 2px 6px;
-    text-transform: uppercase;
-  }
-  .badge.ok { border-color: #4f9966; color: #90d1a4; }
-  .note-box {
-    border-left: 3px solid #c53333;
-    background: #12151a;
-    padding: 9px 11px;
-    font-size: 11px;
-    color: #c9cdd4;
     margin-top: 10px;
-    font-family: Georgia, serif;
-    line-height: 1.48;
-  }
-
-  /* Suspect list & interrogation UI */
-  .progress-strip {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #15181d;
-    border: 1px solid var(--line);
-    padding: 9px 12px;
-    margin-bottom: 12px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--amber);
+    background: var(--amber-soft);
+    font-family: var(--font-mono);
     font-size: 10.5px;
+    color: var(--amber);
   }
-  .suspect-card {
-    background: #16191f;
-    border: 1px solid #2d333d;
-    margin-bottom: 12px;
-    overflow: hidden;
-  }
-  .suspect-card.locked {
-    border-color: #5b2020;
-  }
-  .suspect-head {
-    padding: 12px 13px;
+
+  .portal-card {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-    background: #1b1f27;
-    border-bottom: 1px solid transparent;
-  }
-  .suspect-card.open .suspect-head { border-bottom-color: #2d333d; }
-  .suspect-name {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 15px;
-    color: #f4efe4;
-    font-weight: 700;
-  }
-  .suspect-role {
-    font-size: 10px;
-    color: #9ba2af;
-    margin-top: 2px;
-  }
-  .suspect-body {
-    display: none;
-    padding: 12px 13px 13px 13px;
-  }
-  .suspect-card.open .suspect-body { display: block; }
-  .q-warn {
-    font-size: 10px;
-    color: #e4a1a1;
-    background: rgba(143,26,26,0.16);
-    border-left: 3px solid #b82929;
-    padding: 7px 9px;
-    margin-bottom: 10px;
-  }
-  .q-btn {
-    width: 100%;
-    text-align: left;
-    background: #0f1216;
-    border: 1px solid #3c4350;
-    color: #f0ebe0;
-    padding: 11px 11px;
-    margin-bottom: 8px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 13px;
-    line-height: 1.38;
-    cursor: pointer;
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-  }
-  .q-btn:active { background: #221414; border-color: #c53333; }
-  .q-letter {
-    font-family: "Courier New", monospace;
-    font-weight: 700;
-    font-size: 11px;
-    background: #232832;
-    color: #e9e4da;
-    padding: 2px 6px;
-    flex-shrink: 0;
-    margin-top: 1px;
-  }
-
-  .stamp-closed {
-    display: inline-block;
-    border: 1.8px solid #c53333;
-    color: #e67c7c;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    padding: 3px 7px;
-    text-transform: uppercase;
-    margin-bottom: 9px;
-  }
-  .asked-box {
-    border: 1px dashed #6a6f7a;
-    background: #101318;
-    padding: 8px 10px;
-    font-size: 11.5px;
-    font-family: Georgia, serif;
-    color: #c5cbd4;
-    margin-bottom: 9px;
-  }
-  .answer-box {
-    background: var(--paper);
-    color: var(--ink);
-    border-left: 4px solid #781212;
-    padding: 11px 12px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 13px;
-    line-height: 1.46;
-  }
-  .answer-note {
-    margin-top: 8px;
-    padding-top: 7px;
-    border-top: 1px dashed #8a8376;
-    font-family: "Courier New", monospace;
-    font-size: 10px;
-    color: #5b2323;
-    line-height: 1.38;
-  }
-
-  /* Confirmation Modal */
-  .modal-bg {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 6, 8, 0.86);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    z-index: 100;
-  }
-  .modal-bg.show { display: flex; }
-  .modal {
-    width: 100%;
-    max-width: 420px;
-    background: #16191f;
-    border: 2px solid #b82929;
-    padding: 16px;
-  }
-  .modal-title {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #e68080;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-  .modal-text {
-    font-family: Georgia, serif;
-    font-size: 13px;
-    color: #e9e4da;
-    line-height: 1.45;
-    margin-bottom: 10px;
-  }
-  .modal-preview {
-    background: #0d0f12;
-    border-left: 3px solid #8a8f9a;
-    padding: 8px 10px;
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-size: 12px;
-    color: #d2d6dc;
-    margin-bottom: 14px;
-  }
-  .modal-actions {
-    display: flex;
-    gap: 8px;
-  }
-  .btn {
-    flex: 1;
-    padding: 11px 10px;
-    font-family: "Courier New", monospace;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    border: 1px solid #48505e;
-    background: #1f242d;
-    color: #e9e4da;
-    cursor: pointer;
-  }
-  .btn.danger {
-    background: #781212;
-    border-color: #c53333;
-    color: #fff;
-  }
-  .btn:active { opacity: 0.85; }
-
-  /* Portal cards */
-  .portal-link {
-    display: block;
+    gap: 14px;
     text-decoration: none;
-    background: #16191f;
-    border: 1px solid #2f3540;
-    border-left: 4px solid #b82929;
-    padding: 13px;
-    margin-bottom: 11px;
     color: inherit;
+    background: linear-gradient(180deg, rgba(16, 30, 22, 0.92), rgba(10, 19, 14, 0.96));
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.22s var(--ease), transform 0.22s var(--ease), background 0.22s var(--ease);
   }
-  .portal-link:active { background: #1e222a; }
-  .portal-link h3 {
-    font-family: Georgia, serif;
-    font-size: 15px;
-    color: #f4efe4;
-    margin: 3px 0;
+  .portal-card:hover {
+    border-color: var(--emerald);
+    background: rgba(19, 36, 26, 0.96);
+    transform: translateY(-2px);
   }
-  .portal-link p {
+  .portal-card .p-kicker {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-bright);
+    margin-bottom: 4px;
+  }
+  .portal-card h3 {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .portal-card p {
+    font-family: var(--font-mono);
     font-size: 10.5px;
-    color: #9ba2af;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
   }
 
+  /* Footer & Reset Modal */
   .footer {
-    margin-top: 22px;
-    padding: 12px 14px 0 14px;
-    border-top: 1px solid var(--line);
-    font-size: 9.5px;
-    color: #6b7280;
+    margin-top: 34px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
     text-align: center;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    color: var(--muted-deep);
+    text-transform: uppercase;
   }
   .reset-link {
     background: none;
     border: none;
-    color: #5b616e;
-    font-family: "Courier New", monospace;
-    font-size: 9.5px;
+    color: var(--muted-deep);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
     text-decoration: underline;
-    margin-top: 8px;
+    text-underline-offset: 3px;
+    margin-top: 10px;
     cursor: pointer;
-    padding: 4px;
+    padding: 8px 10px;
+    min-height: 36px;
+    transition: color 0.2s ease;
+  }
+  .reset-link:hover { color: var(--muted); }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 4, 0.84);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 80;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 390px;
+    background: #0e1a13;
+    border: 1px solid var(--border-strong);
+    border-top: 2px solid var(--emerald);
+    padding: 20px 18px;
+  }
+  .modal-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emerald-bright);
+    margin-bottom: 8px;
+  }
+  .modal-text {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    color: var(--text-soft);
+    line-height: 1.5;
+    margin-bottom: 14px;
   }
   .pin-input {
     width: 100%;
-    padding: 10px;
-    background: #0d0f12;
-    border: 1px solid #48505e;
-    color: #f4efe4;
-    font-family: "Courier New", monospace;
-    font-size: 16px;
-    letter-spacing: 0.3em;
+    padding: 11px;
+    background: #060b08;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: 0.35em;
     text-align: center;
     margin-bottom: 12px;
+  }
+  .pin-input:focus {
+    outline: none;
+    border-color: var(--emerald-bright);
+  }
+  .modal-actions {
+    display: flex;
+    gap: 9px;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    .suspect-row { opacity: 1 !important; transform: none !important; }
+  }
+
+  /* Tight mobile tuning (320px–480px) */
+  @media (max-width: 480px) {
+    .hud-inner { padding: 10px 14px; gap: 8px; }
+    .hud-brand { font-size: 9.5px; letter-spacing: 0.08em; gap: 6px; }
+    .brand-extra { display: none; }
+    .hud-pill { font-size: 9.5px; padding: 3px 7px; letter-spacing: 0.06em; }
+    .shell { padding: 20px 14px 48px 14px; }
+    .hero-title { font-size: 27px; }
+    .hero-sub { font-size: 14.5px; }
+    .hero-rule-note { font-size: 10.5px; padding: 6px 10px; max-width: 100%; }
+    .dossier-list { padding-left: 20px; gap: 11px; }
+    .dossier-list::before { left: 5px; }
+    .spine-node { left: -20px; top: 21px; width: 12px; height: 12px; }
+    .spine-node::after { width: 4px; height: 4px; }
+    .suspect-head { padding: 13px 12px; gap: 8px; align-items: flex-start; }
+    .suspect-name { font-size: 17px; }
+    .suspect-role { font-size: 10px; }
+    .suspect-status { flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 1px; }
+    .state-chip { font-size: 8.5px; padding: 2px 5px; }
+    .suspect-body { padding: 2px 12px 14px 12px; }
+    .q-select { font-size: 15px; padding: 11px 10px; gap: 9px; }
+    .meta-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="class-bar">SEGREDO DE JUSTIÇA &nbsp;•&nbsp; ART. 20 CPP &nbsp;•&nbsp; IP Nº 042/2026</div>
-  <div class="top-head">
-    <div class="top-org" id="topOrg">Polícia Civil do Ceará • Delegacia Regional do Crato</div>
-    <div class="top-title" id="topTitle">Terminal Forense</div>
-    <div class="top-sub" id="topSub">Operação Chapada do Araripe • Unidade de Custódia Digital</div>
+<div class="atmo-beam" id="atmoBeam" aria-hidden="true"></div>
+<div class="atmo-vignette" aria-hidden="true"></div>
+<div class="atmo-grain" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-inner">
+    <div class="hud-brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9.5 11.5a2.5 2.5 0 0 1 5 0v2"/>
+        <path d="M12 11.5v3"/>
+      </svg>
+      <span><strong>IP 042/2026</strong><span class="brand-extra"> &middot; SISP-Cariri</span></span>
+    </div>
+    <div class="hud-pill" id="hudStatus">
+      <span class="hud-dot" aria-hidden="true"></span>
+      <span id="hudStatusText">CUSTÓDIA</span>
+    </div>
   </div>
-  <main class="main" id="app"></main>
+  <div class="hud-progress" aria-hidden="true">
+    <div class="hud-progress-fill" id="scrollFill"></div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="hero">
+    <div class="hero-kicker" id="heroKicker">Delegacia Regional do Crato</div>
+    <h1 class="hero-title" id="heroTitle">Terminal Forense</h1>
+    <p class="hero-sub" id="heroSub">Operação Chapada do Araripe</p>
+    <div id="heroNoteSlot"></div>
+  </section>
+
+  <main id="app"></main>
+
   <footer class="footer">
-    <div>SISP-CARIRI • INQUÉRITO POLICIAL Nº 042/2026 • ACESSO RESTRITO</div>
+    <div>Polícia Civil do Ceará &middot; Autos sob sigilo</div>
     <div id="footerAction"></div>
   </footer>
 </div>
 
-<!-- Confirmation Modal (Single Question) -->
-<div class="modal-bg" id="confirmModal">
+<!-- Organizer Reset PIN Modal -->
+<div class="modal-bg" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
   <div class="modal">
-    <div class="modal-title">Protocolo de Pergunta Única</div>
-    <div class="modal-text" id="confirmText"></div>
-    <div class="modal-preview" id="confirmPreview"></div>
-    <div class="modal-actions">
-      <button class="btn" id="confirmCancel">Cancelar</button>
-      <button class="btn danger" id="confirmOk">Confirmar pergunta</button>
-    </div>
-  </div>
-</div>
-
-<!-- Reset PIN Modal -->
-<div class="modal-bg" id="resetModal">
-  <div class="modal">
-    <div class="modal-title">Acesso do Organizador</div>
-    <div class="modal-text">Digite o PIN do organizador para apagar as oitivas salvas neste aparelho e reiniciar uma nova partida.</div>
+    <div class="modal-title" id="resetTitle">Acesso do organizador</div>
+    <p class="modal-text">Informe o PIN para limpar os registros salvos neste aparelho e iniciar nova partida.</p>
+    <label for="pinInput" style="position:absolute;width:1px;height:1px;overflow:hidden;">PIN do organizador</label>
     <input type="password" inputmode="numeric" maxlength="6" class="pin-input" id="pinInput" placeholder="••••">
-    <div id="pinErr" style="color:#e68080; font-size:10px; margin:-6px 0 10px 0; display:none; text-align:center;">PIN inválido.</div>
+    <div id="pinErr" style="color:var(--amber); font-family:var(--font-mono); font-size:10.5px; margin:-4px 0 11px 0; display:none; text-align:center;">PIN incorreto.</div>
     <div class="modal-actions">
       <button class="btn" id="resetCancel">Fechar</button>
-      <button class="btn danger" id="resetOk">Reiniciar</button>
+      <button class="btn btn-primary" id="resetOk">Reiniciar</button>
     </div>
   </div>
 </div>
@@ -505,12 +1049,24 @@
 (function() {
   const STORAGE_KEY = "ip042_oitiva_state_v1";
   const ORG_PIN = "0426";
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const ICONS = {
+    chevron: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>',
+    arrowRight: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--emerald);flex-shrink:0;" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>'
+  };
 
   const SUSPECTS = [
     {
       id: "saulo",
+      code: "DEP-01",
+      tag: "Hotel • 4,8 km",
       name: "Prof. Saulo R. O. Vital",
-      role: "Docente Geologia UFPB • Hotel Encosta da Serra (4,8 km)",
+      role: "Docente Geologia UFPB • Hotel Encosta da Serra",
       questions: [
         {
           q: "Professor, que número de bota de trilha o senhor trouxe nesta viagem e onde ela está agora?",
@@ -531,8 +1087,10 @@
     },
     {
       id: "catarina",
+      code: "DEP-02",
+      tag: "Sala • 01h55",
       name: "Catarina Sousa de Lucena",
-      role: "Discente Ciências Biológicas UFPB • Chácara (Sala / Quarto 1)",
+      role: "Discente Ciências Biológicas UFPB • Quarto 1",
       questions: [
         {
           q: "Enquanto estava na sala por volta das duas da manhã, qual foi exatamente o som que você ouviu vindo de fora?",
@@ -553,8 +1111,10 @@
     },
     {
       id: "palito",
+      code: "DEP-03",
+      tag: "Trilhas • Guia",
       name: "Francisco \"Palito\" Bezerra",
-      role: "Guia Local (61 anos) • Trilhas de 800 m e 2,6 km • Crato / CE",
+      role: "Guia Local (61 anos) • 800 m e 2,6 km • Crato / CE",
       questions: [
         {
           q: "Qual é o segredo para subir a trilha de 800 m e a de 2,6 km nesse ritmo e por que recusou entregar a garrafa térmica?",
@@ -575,8 +1135,10 @@
     },
     {
       id: "bianca",
+      code: "DEP-04",
+      tag: "Crato • 19 anos",
       name: "Bianca Ferreira Lima",
-      role: "19 anos • Sobrinha de Dona Tereza • Namorada de Palito",
+      role: "Sobrinha de Dona Tereza • Namorada de Palito",
       questions: [
         {
           q: "Você saiu de casa depois da uma da manhã nesta madrugada (04/12) e passou pela Av. Padre Cícero. O que foi fazer?",
@@ -597,8 +1159,10 @@
     },
     {
       id: "duda",
+      code: "DEP-05",
+      tag: "Quarto 1 • Lab",
       name: "Duda (M. Eduarda Tenório)",
-      role: "Discente Ciências Biológicas UFPB • Chácara (Quarto 1)",
+      role: "Discente Ciências Biológicas UFPB • Amostras LAB-DSE",
       questions: [
         {
           q: "O que exatamente você colocou na geladeira às 01h40 da madrugada? Chegou a ver alguma mala rasgada na lavanderia?",
@@ -619,8 +1183,10 @@
     },
     {
       id: "luana",
+      code: "DEP-06",
+      tag: "Quarto 3 • Quintal",
       name: "Luana",
-      role: "Discente Ciências Biológicas UFPB • Testemunha (Quarto 3)",
+      role: "Discente Ciências Biológicas UFPB • Janela dos fundos",
       questions: [
         {
           q: "Você ouviu barulho no cadeado dos fundos às 01h55 e passos às 02h02. O som foi de pessoa entrando pela casa ou pelo portão externo?",
@@ -641,8 +1207,10 @@
     },
     {
       id: "julia",
+      code: "DEP-07",
+      tag: "Quarto 1 • Ônibus",
       name: "Júlia",
-      role: "Discente Ciências Biológicas UFPB • Planilha da Viagem (Quarto 1)",
+      role: "Discente Ciências Biológicas UFPB • Planilha da viagem",
       questions: [
         {
           q: "O que exatamente o guia Palito perguntou a você depois da trilha de 2,6 km na Colina do Horto?",
@@ -663,25 +1231,73 @@
     }
   ];
 
-  const params = new URLSearchParams(window.location.search);
-  const viewRaw = (params.get("v") || "").toLowerCase();
+  // Subtle tactile Web Audio tick (no external files)
+  let audioCtx = null;
+  function playTick(freq = 165, dur = 0.032, vol = 0.028) {
+    if (REDUCED_MOTION) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(55, audioCtx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur + 0.005);
+    } catch (e) {}
+  }
 
-  const topOrg = document.getElementById("topOrg");
-  const topTitle = document.getElementById("topTitle");
-  const topSub = document.getElementById("topSub");
+  // Lamp beam + scroll progress
+  const beam = document.getElementById("atmoBeam");
+  const scrollFill = document.getElementById("scrollFill");
+  let rafScroll = false;
+
+  function updateScrollHUD() {
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+    scrollFill.style.transform = `scaleX(${pct})`;
+    if (!REDUCED_MOTION && beam) {
+      const y = 14 + pct * 62;
+      document.documentElement.style.setProperty("--my", y.toFixed(1) + "%");
+    }
+    rafScroll = false;
+  }
+  window.addEventListener("scroll", () => {
+    if (!rafScroll) {
+      rafScroll = true;
+      requestAnimationFrame(updateScrollHUD);
+    }
+  }, { passive: true });
+  window.addEventListener("pointermove", (e) => {
+    if (REDUCED_MOTION || e.pointerType !== "mouse") return;
+    document.documentElement.style.setProperty("--mx", e.clientX + "px");
+    document.documentElement.style.setProperty("--my", e.clientY + "px");
+  }, { passive: true });
+
+  // DOM refs
+  const heroKicker = document.getElementById("heroKicker");
+  const heroTitle = document.getElementById("heroTitle");
+  const heroSub = document.getElementById("heroSub");
+  const heroNoteSlot = document.getElementById("heroNoteSlot");
+  const hudStatusText = document.getElementById("hudStatusText");
   const app = document.getElementById("app");
   const footerAction = document.getElementById("footerAction");
 
   function fmtTime(sec) {
     if (!isFinite(sec) || sec < 0) sec = 0;
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(Math.floor(sec % 60)).padStart(2, "0");
   }
 
   function buildPlayer({ id, label, src, fallbackDur, note }) {
-    const heights = [18,32,22,48,30,62,42,76,55,34,68,84,48,26,58,72,38,24,66,52,30,78,60,40,28,70,44,36,54,24];
-    const bars = heights.map((h, i) => `<span style="height:${Math.round(h * 0.34)}px" data-i="${i}"></span>`).join("");
+    const heights = [18,32,22,50,30,68,44,82,54,34,70,88,48,26,60,74,38,24,66,52,32,80,62,40,28,72,44,36,56,22];
+    const bars = heights.map((h, i) => `<span style="height:${Math.round(h * 0.36)}px" data-i="${i}"></span>`).join("");
     return `
       <div class="player" id="pl_${id}">
         <div class="player-top">
@@ -690,8 +1306,9 @@
         </div>
         <div class="wave" id="wave_${id}">${bars}</div>
         <div class="player-controls">
-          <button class="btn-play" id="btn_${id}" aria-label="Reproduzir ou pausar">▶</button>
+          <button class="btn-play" id="btn_${id}" aria-label="Reproduzir ou pausar">${ICONS.play}</button>
           <div class="seek-wrap">
+            <label for="seek_${id}" style="position:absolute;width:1px;height:1px;overflow:hidden;">Posição do áudio</label>
             <input type="range" id="seek_${id}" min="0" max="1000" value="0">
             <div class="time-row">
               <span id="cur_${id}">00:00</span>
@@ -703,9 +1320,9 @@
           <source src="${src}" type="audio/mpeg">
         </audio>
         <div class="audio-err" id="err_${id}">
-          Não foi possível carregar o áudio. Verifique a conexão do aparelho ou recarregue a página.
+          Não foi possível carregar o áudio. Verifique a conexão ou recarregue a página.
         </div>
-        ${note ? `<div class="note-box">${note}</div>` : ""}
+        ${note ? `<div class="audio-note">${note}</div>` : ""}
       </div>
     `;
   }
@@ -729,13 +1346,8 @@
       });
     }
 
-    aud.addEventListener("loadedmetadata", () => {
-      dur.textContent = fmtTime(aud.duration);
-    });
-    aud.addEventListener("error", () => {
-      err.style.display = "block";
-      stat.textContent = "ERRO";
-    });
+    aud.addEventListener("loadedmetadata", () => { dur.textContent = fmtTime(aud.duration); });
+    aud.addEventListener("error", () => { err.style.display = "block"; stat.textContent = "INDISPONÍVEL"; });
     aud.addEventListener("timeupdate", () => {
       if (!aud.duration) return;
       const f = aud.currentTime / aud.duration;
@@ -744,31 +1356,28 @@
       updateWave(f);
     });
     aud.addEventListener("play", () => {
-      btn.textContent = "❚❚";
+      btn.innerHTML = ICONS.pause;
       dot.classList.add("playing");
       stat.textContent = "REPRODUZINDO";
-      // Pause other players
       document.querySelectorAll("audio").forEach(a => { if (a !== aud) a.pause(); });
     });
     aud.addEventListener("pause", () => {
-      btn.textContent = "▶";
+      btn.innerHTML = ICONS.play;
       dot.classList.remove("playing");
       stat.textContent = aud.currentTime > 0 ? "PAUSADO" : "PRONTO";
       updateWave(aud.duration ? aud.currentTime / aud.duration : 0);
     });
     aud.addEventListener("ended", () => {
-      btn.textContent = "▶";
+      btn.innerHTML = ICONS.play;
       dot.classList.remove("playing");
       stat.textContent = "CONCLUÍDO";
       updateWave(1);
     });
     btn.addEventListener("click", () => {
+      playTick(220, 0.025, 0.025);
       err.style.display = "none";
-      if (aud.paused) {
-        aud.play().catch(() => { err.style.display = "block"; });
-      } else {
-        aud.pause();
-      }
+      if (aud.paused) aud.play().catch(() => { err.style.display = "block"; });
+      else aud.pause();
     });
     seek.addEventListener("input", () => {
       if (!aud.duration) return;
@@ -778,19 +1387,21 @@
 
   // ===== VIEW: BRIEFING =====
   function renderBriefing() {
-    topOrg.textContent = "Delegacia Regional do Crato • Seção de Entorpecentes";
-    topTitle.textContent = "Briefing de Abertura — #00";
-    topSub.textContent = "Registro de voz do Delegado Titular • 04/12/2026";
+    heroKicker.textContent = "Seção de Entorpecentes • Registro #00";
+    heroTitle.textContent = "Briefing de Abertura";
+    heroSub.textContent = "Gravação do Delegado Titular antes da abertura dos autos físicos.";
+    heroNoteSlot.innerHTML = "";
+    hudStatusText.textContent = "FAIXA 00";
     app.innerHTML = `
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="badge">Áudio Oficial</span>
-          <span style="font-size:10px; color:#9ba2af;">GRAVADOR #00</span>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Áudio Oficial</span>
+          <span>Gravador #00</span>
         </div>
         <div class="meta-grid">
           <div><span class="meta-lbl">Autoridade</span><span class="meta-val">Del. Marcelo V. Andrade</span></div>
           <div><span class="meta-lbl">Matrícula</span><span class="meta-val">91.204-8 • PCCE</span></div>
-          <div><span class="meta-lbl">Data / Hora</span><span class="meta-val">04/12/2026 • 03h55</span></div>
+          <div><span class="meta-lbl">Registro</span><span class="meta-val">04/12/2026 • 03h55</span></div>
           <div><span class="meta-lbl">Procedimento</span><span class="meta-val">IP nº 042/2026</span></div>
         </div>
         ${buildPlayer({
@@ -798,89 +1409,99 @@
           label: "briefing_delegado.mp3",
           src: "audios/briefing_delegado.mp3",
           fallbackDur: "00:40",
-          note: "Ouça com o volume alto antes de iniciar a leitura do Dossiê Principal. Todos os autos físicos encontram-se organizados na pasta da mesa."
+          note: "Ouça antes de iniciar o exame do Dossiê Principal."
         })}
       </div>
-      <a class="portal-link" href="?v=o">
-        <span class="badge">Acesso direto</span>
-        <h3>Ir para Terminal de Oitiva Complementar</h3>
-        <p>1 pergunta única disponível por pessoa presente no Crato (as demais opções são apagadas).</p>
+      <a class="portal-card" href="?v=o">
+        <div>
+          <div class="p-kicker">Acesso direto</div>
+          <h3>Sala de Oitiva Complementar</h3>
+          <p>Depoimentos dos 7 presentes no Crato.</p>
+        </div>
+        ${ICONS.arrowRight}
       </a>
     `;
     wirePlayer("brief");
+    updateScrollHUD();
   }
 
   // ===== VIEW: CATARINA AUDIO =====
   function renderCatarina() {
-    topOrg.textContent = "PEFOCE Cariri • Extração de Mídia Digital";
-    topTitle.textContent = "Áudio WhatsApp — Catarina Sousa";
-    topSub.textContent = "Aparelho apreendido na Sala Principal • Anexo ao Termo (pág. 14)";
+    heroKicker.textContent = "PEFOCE Cariri • Extração de Mídia";
+    heroTitle.textContent = "Áudios de Catarina Sousa";
+    heroSub.textContent = "Registros de voz anexados ao Termo de Depoimento (pág. 14).";
+    heroNoteSlot.innerHTML = "";
+    hudStatusText.textContent = "ANEXO DIGITAL";
     app.innerHTML = `
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="badge">Mídia Autêntica</span>
-          <span style="font-size:10px; color:#9ba2af;">HASH OK</span>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Faixa 01 • Principal</span>
+          <span>Xubuntu 26.04</span>
         </div>
         <div class="meta-grid">
           <div><span class="meta-lbl">Titular</span><span class="meta-val">Catarina S. de Lucena</span></div>
-          <div><span class="meta-lbl">Equipamento</span><span class="meta-val">Samsung • Xubuntu 26.04</span></div>
-          <div><span class="meta-lbl">Origem</span><span class="meta-val">WhatsApp • Áudio Original</span></div>
-          <div><span class="meta-lbl">Status</span><span class="meta-val">Verificação de Contexto</span></div>
+          <div><span class="meta-lbl">Origem</span><span class="meta-val">WhatsApp • Original</span></div>
         </div>
-        <div style="font-size:10.5px; color:#c8ced8; margin-bottom:4px; font-weight:700;">FAIXA 01 — INSTALAÇÃO DO LINUX / TERMINAL (PRINCIPAL)</div>
         ${buildPlayer({
           id: "cat1",
           label: "catarina_xubuntu.mp3",
           src: "audios/catarina_xubuntu.mp3",
           fallbackDur: "00:50",
-          note: "Áudio enviado pela discente relatando dificuldade com comandos no terminal Linux instalado para pesquisa acadêmica."
+          note: "Relato sobre dificuldade com comandos no terminal Linux instalado para pesquisa acadêmica."
         })}
       </div>
-      <div class="card">
-        <div style="font-size:10.5px; color:#c8ced8; margin-bottom:4px; font-weight:700;">FAIXA 02 — RECORTE ADICIONAL (\"COMANDOS INFINITOS\")</div>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Faixa 02 • Adicional</span>
+          <span>Recorte</span>
+        </div>
         ${buildPlayer({
           id: "cat2",
           label: "catarina_xubuntu_extra.mp3",
           src: "audios/catarina_xubuntu_extra.mp3",
           fallbackDur: "00:27",
-          note: "Continuação localizada na mídia do aparelho: queixa direta sobre a repetição de comandos de checagem."
+          note: "Queixa sobre a sequência de comandos de verificação."
         })}
       </div>
     `;
     wirePlayer("cat1");
     wirePlayer("cat2");
+    updateScrollHUD();
   }
 
-  // ===== VIEW: CELLEBRITE 02:05 (UNLISTED — NO LINKS FROM OTHER VIEWS) =====
+  // ===== VIEW: CELLEBRITE 02:05 (ISOLATED — NO LINKS FROM OTHER VIEWS) =====
   function renderCellebrite() {
-    topOrg.textContent = "Cellebrite UFED Physical Analyzer • Relatório #042-C";
-    topTitle.textContent = "Áudio Apagado Recuperado";
-    topSub.textContent = "Cache de voz reconstruído • Sigilo Judicial (Mandado nº 118/2026)";
+    heroKicker.textContent = "Cellebrite UFED • Relatório #042-C";
+    heroTitle.textContent = "Áudio Recuperado";
+    heroSub.textContent = "Cache de voz reconstruído sob sigilo judicial.";
+    heroNoteSlot.innerHTML = "";
+    hudStatusText.textContent = "ERB SEMINÁRIO";
     app.innerHTML = `
-      <div class="card" style="border-top-color:#e23636; background:#121316;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span class="badge" style="background:rgba(184,41,41,0.2);">EXCLUSÃO REVERTIDA</span>
-          <span style="font-size:10px; color:#e68080;">ERB: CRATO-SEMINÁRIO</span>
+      <div class="panel">
+        <div class="panel-head">
+          <span>Exclusão revertida</span>
+          <span>04/12 • 02:05</span>
         </div>
         <div class="meta-grid">
           <div><span class="meta-lbl">Arquivo</span><span class="meta-val">PTT-20261204-WA0009</span></div>
-          <div><span class="meta-lbl">Registro</span><span class="meta-val">04/12/2026 • 02:05</span></div>
+          <div><span class="meta-lbl">Antena</span><span class="meta-val">Crato-Seminário</span></div>
           <div><span class="meta-lbl">Origem</span><span class="meta-val">(88) 99412-6100</span></div>
           <div><span class="meta-lbl">Destino</span><span class="meta-val">(88) 99304-1604</span></div>
         </div>
         ${buildPlayer({
           id: "cell",
-          label: "RECONSTRUÇÃO • 02:05",
+          label: "reconstrucao_0205.mp3",
           src: "audios/palito_0205.mp3",
           fallbackDur: "00:18",
-          note: "Transcrição automática indisponível devido à perda parcial de metadados na exclusão. Recomenda-se escuta atenta com áudio limpo (ou fones) e cotejo com os depoimentos físicos."
+          note: "Transcrição automática indisponível devido à exclusão parcial dos metadados."
         })}
       </div>
     `;
     wirePlayer("cell");
+    updateScrollHUD();
   }
 
-  // ===== VIEW: SINGLE-SHOT INTERROGATION TERMINAL =====
+  // ===== VIEW: INTERROGATÓRIO ÚNICO (?v=o) =====
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -893,153 +1514,339 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
   }
 
-  let pendingChoice = null;
+  let openSuspectId = null;
+  let armedChoice = null; // { sId, qi }
+  let activeTypewriter = null;
+  let viewObserver = null;
+  let focusObserver = null;
 
-  function renderOitiva() {
-    topOrg.textContent = "SISP-Cariri • Sala de Oitiva Complementar";
-    topTitle.textContent = "Interrogatório Único";
-    topSub.textContent = "Cada depoente responde a apenas UMA pergunta. Escolha com rigor.";
+  function revealAnswerProgressive(el, fullText) {
+    if (activeTypewriter) {
+      clearInterval(activeTypewriter);
+      activeTypewriter = null;
+    }
+    if (REDUCED_MOTION) {
+      el.textContent = fullText;
+      return;
+    }
+    let idx = 0;
+    const step = Math.max(3, Math.ceil(fullText.length / 55));
+    el.textContent = "";
+    const finish = () => {
+      if (activeTypewriter) {
+        clearInterval(activeTypewriter);
+        activeTypewriter = null;
+      }
+      el.textContent = fullText;
+    };
+    el.addEventListener("click", finish, { once: true });
+    activeTypewriter = setInterval(() => {
+      idx += step;
+      if (idx >= fullText.length) {
+        finish();
+      } else {
+        el.textContent = fullText.slice(0, idx);
+      }
+    }, 18);
+  }
 
+  function setupScrollObservers() {
+    if (viewObserver) viewObserver.disconnect();
+    if (focusObserver) focusObserver.disconnect();
+
+    const rows = Array.from(document.querySelectorAll(".suspect-row"));
+    if (!("IntersectionObserver" in window) || REDUCED_MOTION) {
+      rows.forEach(r => r.classList.add("in-view"));
+      return;
+    }
+
+    // Immediate show for initially visible rows (prevents blank screen on fast loads/screenshots)
+    const vh = window.innerHeight || 844;
+    rows.forEach((r, i) => {
+      const rect = r.getBoundingClientRect();
+      if (rect.top < vh * 0.96) {
+        r.style.transitionDelay = Math.min(i * 45, 220) + "ms";
+        r.classList.add("in-view");
+      }
+    });
+
+    viewObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.style.transitionDelay = "0ms";
+          en.target.classList.add("in-view");
+          viewObserver.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+
+    focusObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        en.target.classList.toggle("in-focus", en.isIntersecting);
+      });
+    }, { threshold: 0.25, rootMargin: "-22% 0px -38% 0px" });
+
+    rows.forEach((r) => {
+      if (!r.classList.contains("in-view")) viewObserver.observe(r);
+      focusObserver.observe(r);
+    });
+  }
+
+  function syncSpotlightClasses() {
+    const list = document.getElementById("dossierList");
+    if (!list) return;
+    list.classList.toggle("has-open", !!openSuspectId);
+    list.querySelectorAll(".suspect-row").forEach((row) => {
+      const isOpen = row.dataset.id === openSuspectId;
+      row.classList.toggle("is-open", isOpen);
+      const btn = row.querySelector(".suspect-head");
+      if (btn) btn.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
+
+  function renderOitiva(animateAnswerFor = null) {
     const state = loadState();
     const usedCount = Object.keys(state).length;
 
-    let html = `
-      <div class="progress-strip">
-        <span>Oitivas realizadas: <strong>${usedCount} / ${SUSPECTS.length}</strong></span>
-        <span class="badge ${usedCount === SUSPECTS.length ? "" : "ok"}">${usedCount === SUSPECTS.length ? "COTA ESGOTADA" : "PROTOCOLO ATIVO"}</span>
-      </div>
-      <div class="q-warn" style="margin-bottom:13px;">
-        <strong>REGRA DE CUSTÓDIA:</strong> Ao confirmar uma pergunta a qualquer pessoa abaixo, <u>as outras duas opções desaparecem permanentemente</u>. Anote as informações no Quadro de Dedução (pág. 24).
+    heroKicker.textContent = "Sala de Oitiva Complementar";
+    heroTitle.textContent = "Interrogatório Único";
+    heroSub.textContent = "Selecione um depoente abaixo para examinar suas opções.";
+    // SINGLE, calm, non-red reminder — never repeated inside cards!
+    heroNoteSlot.innerHTML = `
+      <div class="hero-rule-note">
+        ${ICONS.key}
+        <span>Uma única pergunta por depoente.</span>
       </div>
     `;
+    hudStatusText.textContent = `${usedCount} / ${SUSPECTS.length} OUVIDOS`;
 
-    SUSPECTS.forEach((s, idx) => {
+    let html = `<div class="dossier-list${openSuspectId ? " has-open" : ""}" id="dossierList">`;
+
+    SUSPECTS.forEach((s) => {
       const chosenIdx = state[s.id];
       const hasAnswered = (typeof chosenIdx === "number" && s.questions[chosenIdx]);
-      const cardClass = "suspect-card" + (hasAnswered ? " locked" : "") + (idx === 0 && !usedCount ? " open" : "");
+      const isOpen = openSuspectId === s.id;
+      const rowClasses = [
+        "suspect-row",
+        hasAnswered ? "is-closed" : "",
+        isOpen ? "is-open" : ""
+      ].filter(Boolean).join(" ");
 
-      html += `<div class="${cardClass}" id="sc_${s.id}">`;
       html += `
-        <div class="suspect-head" data-toggle="${s.id}">
-          <div>
-            <div class="suspect-name">${s.name}</div>
-            <div class="suspect-role">${s.role}</div>
-          </div>
-          <div>
-            ${hasAnswered
-              ? `<span class="badge">Encerrada</span>`
-              : `<span class="badge ok">1 pergunta</span>`}
-          </div>
-        </div>
-        <div class="suspect-body">
+        <article class="${rowClasses}" id="row_${s.id}" data-id="${s.id}">
+          <span class="spine-node" aria-hidden="true"></span>
+          <div class="suspect-card" id="card_${s.id}">
+            <button class="suspect-head" type="button" data-toggle="${s.id}" aria-expanded="${isOpen}">
+              <div class="suspect-info">
+                <div class="suspect-meta">
+                  <span class="suspect-code">${s.code}</span>
+                  <span>${s.tag}</span>
+                </div>
+                <div class="suspect-name">${s.name}</div>
+                <div class="suspect-role">${s.role}</div>
+              </div>
+              <div class="suspect-status">
+                <span class="state-chip">${hasAnswered ? "Ouvido" : "Disponível"}</span>
+                ${ICONS.chevron}
+              </div>
+            </button>
+            <div class="suspect-collapse">
+              <div class="suspect-collapse-inner">
+                <div class="suspect-body">
       `;
 
       if (hasAnswered) {
         const chosen = s.questions[chosenIdx];
         html += `
-          <div class="stamp-closed">Oitiva encerrada • Demais perguntas bloqueadas</div>
-          <div class="asked-box"><strong>Pergunta realizada (${["A","B","C"][chosenIdx]}):</strong><br>${chosen.q}</div>
-          <div class="answer-box">
-            ${chosen.a}
-            <div class="answer-note">${chosen.note}</div>
+          <div class="transcript">
+            <div class="asked-line">
+              <strong>Pergunta ${["A","B","C"][chosenIdx]} registrada</strong>
+              ${chosen.q}
+            </div>
+            <div class="answer-doc" id="ans_${s.id}" title="Toque para exibir tudo">${animateAnswerFor === s.id ? "" : chosen.a}</div>
+            <div class="scribe-note">${chosen.note}</div>
+            <div class="closed-meta">${ICONS.lock} <span>Registro encerrado</span></div>
           </div>
         `;
       } else {
-        html += `<div class="q-warn">Selecione <strong>apenas uma</strong> pergunta. Após confirmar, as outras duas serão descartadas.</div>`;
+        html += `<div class="q-list" id="qlist_${s.id}">`;
         s.questions.forEach((item, qi) => {
+          const isArmed = armedChoice && armedChoice.sId === s.id && armedChoice.qi === qi;
           html += `
-            <button class="q-btn" data-suspect="${s.id}" data-q="${qi}">
-              <span class="q-letter">${["A","B","C"][qi]}</span>
-              <span>${item.q}</span>
-            </button>
+            <div class="q-item${isArmed ? " armed" : ""}" id="qi_${s.id}_${qi}" data-qi="${qi}">
+              <button class="q-select" type="button" data-arm="${s.id}" data-q="${qi}">
+                <span class="q-letter">${["A","B","C"][qi]}</span>
+                <span>${item.q}</span>
+              </button>
+              <div class="q-confirm">
+                <div class="q-confirm-inner">
+                  <div class="q-confirm-bar">
+                    <button class="btn" type="button" data-cancel="1">Cancelar</button>
+                    <button class="btn btn-primary" type="button" data-commit="${s.id}" data-q="${qi}">Registrar pergunta</button>
+                  </div>
+                </div>
+              </div>
+            </div>
           `;
         });
+        html += `</div>`;
       }
 
-      html += `</div></div>`;
+      html += `</div></div></div></div></article>`;
     });
 
+    html += `</div>`;
     app.innerHTML = html;
 
     // Bind toggles
-    document.querySelectorAll("[data-toggle]").forEach(el => {
-      el.addEventListener("click", () => {
-        const card = document.getElementById("sc_" + el.dataset.toggle);
-        card.classList.toggle("open");
-      });
-    });
-
-    // Bind question clicks
-    document.querySelectorAll("[data-suspect]").forEach(btn => {
+    app.querySelectorAll("[data-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const sId = btn.dataset.suspect;
-        const qi = Number(btn.dataset.q);
-        const s = SUSPECTS.find(x => x.id === sId);
-        pendingChoice = { sId, qi };
-        document.getElementById("confirmText").innerHTML =
-          `Você está prestes a fazer a <strong>única pergunta</strong> permitida a <strong>${s.name}</strong>. As outras duas opções serão descartadas e apagadas permanentemente desta sessão.`;
-        document.getElementById("confirmPreview").textContent = `"${s.questions[qi].q}"`;
-        document.getElementById("confirmModal").classList.add("show");
+        const id = btn.dataset.toggle;
+        const card = document.getElementById("card_" + id);
+        if (openSuspectId === id) {
+          openSuspectId = null;
+          armedChoice = null;
+          playTick(130, 0.025, 0.02);
+        } else {
+          openSuspectId = id;
+          armedChoice = null;
+          playTick(190, 0.032, 0.03);
+          if (card && !REDUCED_MOTION) {
+            card.classList.remove("sweeping");
+            void card.offsetWidth;
+            card.classList.add("sweeping");
+          }
+          // Scroll gently so opened card sits in comfortable view
+          setTimeout(() => {
+            const row = document.getElementById("row_" + id);
+            if (row) {
+              const r = row.getBoundingClientRect();
+              if (r.top < 76 || r.bottom > window.innerHeight - 30) {
+                row.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "nearest" });
+              }
+            }
+          }, 120);
+        }
+        // Clear armed UI inside closed cards
+        app.querySelectorAll(".q-item.armed").forEach(el => el.classList.remove("armed"));
+        syncSpotlightClasses();
       });
     });
 
-    // Footer discreet reset button
-    footerAction.innerHTML = `<button class="reset-link" id="openReset">Reiniciar sessão (organizador)</button>`;
+    // Bind inline arming
+    app.querySelectorAll("[data-arm]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sId = btn.dataset.arm;
+        const qi = Number(btn.dataset.q);
+        const already = armedChoice && armedChoice.sId === sId && armedChoice.qi === qi;
+        app.querySelectorAll(".q-item.armed").forEach(el => el.classList.remove("armed"));
+        if (already) {
+          armedChoice = null;
+          playTick(135, 0.022, 0.02);
+        } else {
+          armedChoice = { sId, qi };
+          const item = document.getElementById(`qi_${sId}_${qi}`);
+          if (item) item.classList.add("armed");
+          playTick(240, 0.028, 0.026);
+        }
+      });
+    });
+
+    // Bind cancel
+    app.querySelectorAll("[data-cancel]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        armedChoice = null;
+        app.querySelectorAll(".q-item.armed").forEach(el => el.classList.remove("armed"));
+        playTick(130, 0.02, 0.018);
+      });
+    });
+
+    // Bind commit (redact siblings -> persist -> reveal answer)
+    app.querySelectorAll("[data-commit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sId = btn.dataset.commit;
+        const qi = Number(btn.dataset.q);
+        btn.disabled = true;
+        playTick(92, 0.08, 0.045);
+
+        const listEl = document.getElementById("qlist_" + sId);
+        if (listEl && !REDUCED_MOTION) {
+          listEl.querySelectorAll(".q-item").forEach((el) => {
+            if (Number(el.dataset.qi) !== qi) el.classList.add("discarding");
+          });
+        }
+
+        const delay = REDUCED_MOTION ? 0 : 320;
+        setTimeout(() => {
+          const st = loadState();
+          st[sId] = qi;
+          saveState(st);
+          armedChoice = null;
+          openSuspectId = sId;
+          renderOitiva(sId);
+        }, delay);
+      });
+    });
+
+    // Progressive text reveal on freshly answered card
+    if (animateAnswerFor) {
+      const s = SUSPECTS.find(x => x.id === animateAnswerFor);
+      const ansEl = document.getElementById("ans_" + animateAnswerFor);
+      if (s && ansEl && typeof state[animateAnswerFor] === "number") {
+        revealAnswerProgressive(ansEl, s.questions[state[animateAnswerFor]].a);
+      }
+    }
+
+    // Footer organizer reset
+    footerAction.innerHTML = `<button class="reset-link" type="button" id="openReset">Reiniciar sessão (organizador)</button>`;
     document.getElementById("openReset").addEventListener("click", () => {
       document.getElementById("pinInput").value = "";
       document.getElementById("pinErr").style.display = "none";
       document.getElementById("resetModal").classList.add("show");
+      setTimeout(() => document.getElementById("pinInput").focus(), 60);
     });
+
+    setupScrollObservers();
+    updateScrollHUD();
   }
 
-  // ===== VIEW: DEFAULT PORTAL (NO LINK TO CELLEBRITE 02:05!) =====
+  // ===== VIEW: PORTAL (NO LINK TO CELLEBRITE 02:05) =====
   function renderPortal() {
-    topOrg.textContent = "Polícia Civil do Ceará • IP 042/2026";
-    topTitle.textContent = "Operação Chapada do Araripe";
-    topSub.textContent = "Selecione um anexo digital liberado nos autos";
+    heroKicker.textContent = "Delegacia Regional do Crato";
+    heroTitle.textContent = "Operação Chapada do Araripe";
+    heroSub.textContent = "Anexos digitais vinculados ao Inquérito nº 042/2026.";
+    heroNoteSlot.innerHTML = "";
+    hudStatusText.textContent = "AUTOS";
     app.innerHTML = `
-      <a class="portal-link" href="?v=b">
-        <span class="badge">Abertura • Pág. 2</span>
-        <h3>Briefing do Delegado (#00)</h3>
-        <p>Gravação de rádio passando o caso antes da abertura da pasta física.</p>
+      <a class="portal-card" href="?v=b">
+        <div>
+          <div class="p-kicker">Abertura • Pág. 02</div>
+          <h3>Briefing do Delegado</h3>
+          <p>Registro de rádio antes da análise da pasta.</p>
+        </div>
+        ${ICONS.arrowRight}
       </a>
-      <a class="portal-link" href="?v=o">
-        <span class="badge">Seção 02 • Pág. 9</span>
-        <h3>Terminal de Oitiva Complementar</h3>
-        <p>Interrogatório único: escolha apenas 1 pergunta por depoente.</p>
+      <a class="portal-card" href="?v=o">
+        <div>
+          <div class="p-kicker">Seção 02 • Pág. 09</div>
+          <h3>Interrogatório Único</h3>
+          <p>Uma pergunta disponível para cada um dos 7 depoentes.</p>
+        </div>
+        ${ICONS.arrowRight}
       </a>
-      <a class="portal-link" href="?v=k">
-        <span class="badge">Anexo • Pág. 14</span>
-        <h3>Áudio WhatsApp — Catarina Sousa</h3>
-        <p>Mídia extraída referente ao terminal Xubuntu e comandos de pesquisa.</p>
+      <a class="portal-card" href="?v=k">
+        <div>
+          <div class="p-kicker">Anexo • Pág. 14</div>
+          <h3>Áudios de Catarina Sousa</h3>
+          <p>Mídia extraída sobre o terminal Xubuntu.</p>
+        </div>
+        ${ICONS.arrowRight}
       </a>
-      <div class="note-box">
-        Demais mídias sigilosas permanecem lacradas nos envelopes físicos e são acessadas exclusivamente por QR Code próprio.
-      </div>
     `;
+    updateScrollHUD();
   }
 
-  // Modal listeners
-  document.getElementById("confirmCancel").addEventListener("click", () => {
-    pendingChoice = null;
-    document.getElementById("confirmModal").classList.remove("show");
-  });
-  document.getElementById("confirmOk").addEventListener("click", () => {
-    if (!pendingChoice) return;
-    const st = loadState();
-    st[pendingChoice.sId] = pendingChoice.qi;
-    saveState(st);
-    const keepOpenId = pendingChoice.sId;
-    pendingChoice = null;
-    document.getElementById("confirmModal").classList.remove("show");
-    renderOitiva();
-    const card = document.getElementById("sc_" + keepOpenId);
-    if (card) {
-      card.classList.add("open");
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-  });
-
+  // Reset modal events
   document.getElementById("resetCancel").addEventListener("click", () => {
     document.getElementById("resetModal").classList.remove("show");
   });
@@ -1047,25 +1854,26 @@
     const val = document.getElementById("pinInput").value.trim();
     if (val === ORG_PIN) {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      openSuspectId = null;
+      armedChoice = null;
       document.getElementById("resetModal").classList.remove("show");
       renderOitiva();
     } else {
       document.getElementById("pinErr").style.display = "block";
     }
   });
+  document.getElementById("pinInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("resetOk").click();
+  });
 
-  // Router
-  if (viewRaw === "b" || viewRaw === "briefing") {
-    renderBriefing();
-  } else if (viewRaw === "k" || viewRaw === "catarina") {
-    renderCatarina();
-  } else if (viewRaw === "c" || viewRaw === "cellebrite") {
-    renderCellebrite();
-  } else if (viewRaw === "o" || viewRaw === "oitiva") {
-    renderOitiva();
-  } else {
-    renderPortal();
-  }
+  // Route
+  const params = new URLSearchParams(window.location.search);
+  const v = (params.get("v") || "").toLowerCase();
+  if (v === "b" || v === "briefing") renderBriefing();
+  else if (v === "k" || v === "catarina") renderCatarina();
+  else if (v === "c" || v === "cellebrite") renderCellebrite();
+  else if (v === "o" || v === "oitiva") renderOitiva();
+  else renderPortal();
 })();
 </script>
 </body>
