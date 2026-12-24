@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>SISP-Cariri • IP 042/2026 — Terminal Forense</title>
+<style>
+  :root {
+    --bg: #0e1013;
+    --panel: #15181d;
+    --paper: #f2eee4;
+    --paper-dim: #e5dfd1;
+    --ink: #141619;
+    --muted: #8b909a;
+    --crimson: #8f1a1a;
+    --crimson-bright: #b82929;
+    --line: #2a2f38;
+    --ok: #2c5e3b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    background: var(--bg);
+    color: #e9e4da;
+    font-family: "Courier New", Courier, monospace;
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 0 42px 0;
+  }
+  .class-bar {
+    background: #5e1010;
+    color: #f6efe3;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-align: center;
+    padding: 6px 8px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #9f2d2d;
+  }
+  .top-head {
+    padding: 16px 16px 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #171a20 0%, #101216 100%);
+  }
+  .top-org {
+    font-size: 10px;
+    color: #c84b4b;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .top-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    color: #f4efe4;
+    margin-top: 3px;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+  .top-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .main { padding: 14px 14px 0 14px; }
+
+  /* Card styles */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--crimson-bright);
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card.paper {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: #9c9586;
+    border-top: 3px solid var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-size: 10.5px;
+    background: #0d0f12;
+    border: 1px solid #242933;
+    padding: 9px 10px;
+    margin-bottom: 12px;
+  }
+  .meta-lbl { color: #7e8592; font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; display: block; }
+  .meta-val { color: #efeae0; font-weight: 700; }
+
+  /* Custom forensic audio player */
+  .player {
+    background: #0b0d10;
+    border: 1px solid #353b46;
+    padding: 14px 12px;
+    margin: 10px 0 4px 0;
+  }
+  .player-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #b7bec9;
+    margin-bottom: 10px;
+    letter-spacing: 0.06em;
+  }
+  .rec-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #5c1919;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .rec-dot.playing {
+    background: #e23636;
+    box-shadow: 0 0 8px #e23636;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .wave {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    gap: 2px;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+  .wave span {
+    flex: 1;
+    background: #2e3440;
+    border-radius: 1px;
+    transition: background 0.15s;
+  }
+  .wave span.active { background: #c53333; }
+  .wave span.played { background: #7f2020; }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn-play {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid #c53333;
+    background: #1b1111;
+    color: #f4efe4;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-play:active { transform: scale(0.95); background: #2c1414; }
+  .seek-wrap { flex: 1; }
+  .seek-wrap input[type="range"] {
+    width: 100%;
+    accent-color: #c53333;
+    height: 22px;
+    cursor: pointer;
+  }
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #9ba2af;
+  }
+  .audio-err {
+    display: none;
+    margin-top: 8px;
+    padding: 7px 9px;
+    border: 1px solid #9f2d2d;
+    background: rgba(143,26,26,0.18);
+    font-size: 10px;
+    color: #f4c6c6;
+  }
+
+  /* Badges & notes */
+  .badge {
+    display: inline-block;
+    border: 1px solid #c53333;
+    color: #e68080;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    text-transform: uppercase;
+  }
+  .badge.ok { border-color: #4f9966; color: #90d1a4; }
+  .note-box {
+    border-left: 3px solid #c53333;
+    background: #12151a;
+    padding: 9px 11px;
+    font-size: 11px;
+    color: #c9cdd4;
+    margin-top: 10px;
+    font-family: Georgia, serif;
+    line-height: 1.48;
+  }
+
+  /* Suspect list & interrogation UI */
+  .progress-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #15181d;
+    border: 1px solid var(--line);
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    font-size: 10.5px;
+  }
+  .suspect-card {
+    background: #16191f;
+    border: 1px solid #2d333d;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .suspect-card.locked {
+    border-color: #5b2020;
+  }
+  .suspect-head {
+    padding: 12px 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    background: #1b1f27;
+    border-bottom: 1px solid transparent;
+  }
+  .suspect-card.open .suspect-head { border-bottom-color: #2d333d; }
+  .suspect-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    color: #f4efe4;
+    font-weight: 700;
+  }
+  .suspect-role {
+    font-size: 10px;
+    color: #9ba2af;
+    margin-top: 2px;
+  }
+  .suspect-body {
+    display: none;
+    padding: 12px 13px 13px 13px;
+  }
+  .suspect-card.open .suspect-body { display: block; }
+  .q-warn {
+    font-size: 10px;
+    color: #e4a1a1;
+    background: rgba(143,26,26,0.16);
+    border-left: 3px solid #b82929;
+    padding: 7px 9px;
+    margin-bottom: 10px;
+  }
+  .q-btn {
+    width: 100%;
+    text-align: left;
+    background: #0f1216;
+    border: 1px solid #3c4350;
+    color: #f0ebe0;
+    padding: 11px 11px;
+    margin-bottom: 8px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    line-height: 1.38;
+    cursor: pointer;
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+  }
+  .q-btn:active { background: #221414; border-color: #c53333; }
+  .q-letter {
+    font-family: "Courier New", monospace;
+    font-weight: 700;
+    font-size: 11px;
+    background: #232832;
+    color: #e9e4da;
+    padding: 2px 6px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .stamp-closed {
+    display: inline-block;
+    border: 1.8px solid #c53333;
+    color: #e67c7c;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 7px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+  }
+  .asked-box {
+    border: 1px dashed #6a6f7a;
+    background: #101318;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    font-family: Georgia, serif;
+    color: #c5cbd4;
+    margin-bottom: 9px;
+  }
+  .answer-box {
+    background: var(--paper);
+    color: var(--ink);
+    border-left: 4px solid #781212;
+    padding: 11px 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    line-height: 1.46;
+  }
+  .answer-note {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed #8a8376;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    color: #5b2323;
+    line-height: 1.38;
+  }
+
+  /* Confirmation Modal */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 8, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    background: #16191f;
+    border: 2px solid #b82929;
+    padding: 16px;
+  }
+  .modal-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #e68080;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .modal-text {
+    font-family: Georgia, serif;
+    font-size: 13px;
+    color: #e9e4da;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+  .modal-preview {
+    background: #0d0f12;
+    border-left: 3px solid #8a8f9a;
+    padding: 8px 10px;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 12px;
+    color: #d2d6dc;
+    margin-bottom: 14px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    flex: 1;
+    padding: 11px 10px;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border: 1px solid #48505e;
+    background: #1f242d;
+    color: #e9e4da;
+    cursor: pointer;
+  }
+  .btn.danger {
+    background: #781212;
+    border-color: #c53333;
+    color: #fff;
+  }
+  .btn:active { opacity: 0.85; }
+
+  /* Portal cards */
+  .portal-link {
+    display: block;
+    text-decoration: none;
+    background: #16191f;
+    border: 1px solid #2f3540;
+    border-left: 4px solid #b82929;
+    padding: 13px;
+    margin-bottom: 11px;
+    color: inherit;
+  }
+  .portal-link:active { background: #1e222a; }
+  .portal-link h3 {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    color: #f4efe4;
+    margin: 3px 0;
+  }
+  .portal-link p {
+    font-size: 10.5px;
+    color: #9ba2af;
+  }
+
+  .footer {
+    margin-top: 22px;
+    padding: 12px 14px 0 14px;
+    border-top: 1px solid var(--line);
+    font-size: 9.5px;
+    color: #6b7280;
+    text-align: center;
+  }
+  .reset-link {
+    background: none;
+    border: none;
+    color: #5b616e;
+    font-family: "Courier New", monospace;
+    font-size: 9.5px;
+    text-decoration: underline;
+    margin-top: 8px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .pin-input {
+    width: 100%;
+    padding: 10px;
+    background: #0d0f12;
+    border: 1px solid #48505e;
+    color: #f4efe4;
+    font-family: "Courier New", monospace;
+    font-size: 16px;
+    letter-spacing: 0.3em;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="class-bar">SEGREDO DE JUSTIÇA &nbsp;•&nbsp; ART. 20 CPP &nbsp;•&nbsp; IP Nº 042/2026</div>
+  <div class="top-head">
+    <div class="top-org" id="topOrg">Polícia Civil do Ceará • Delegacia Regional do Crato</div>
+    <div class="top-title" id="topTitle">Terminal Forense</div>
+    <div class="top-sub" id="topSub">Operação Chapada do Araripe • Unidade de Custódia Digital</div>
+  </div>
+  <main class="main" id="app"></main>
+  <footer class="footer">
+    <div>SISP-CARIRI • INQUÉRITO POLICIAL Nº 042/2026 • ACESSO RESTRITO</div>
+    <div id="footerAction"></div>
+  </footer>
+</div>
+
+<!-- Confirmation Modal (Single Question) -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <div class="modal-title">Protocolo de Pergunta Única</div>
+    <div class="modal-text" id="confirmText"></div>
+    <div class="modal-preview" id="confirmPreview"></div>
+    <div class="modal-actions">
+      <button class="btn" id="confirmCancel">Cancelar</button>
+      <button class="btn danger" id="confirmOk">Confirmar pergunta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset PIN Modal -->
+<div class="modal-bg" id="resetModal">
+  <div class="modal">
+    <div class="modal-title">Acesso do Organizador</div>
+    <div class="modal-text">Digite o PIN do organizador para apagar as oitivas salvas neste aparelho e reiniciar uma nova partida.</div>
+    <input type="password" inputmode="numeric" maxlength="6" class="pin-input" id="pinInput" placeholder="••••">
+    <div id="pinErr" style="color:#e68080; font-size:10px; margin:-6px 0 10px 0; display:none; text-align:center;">PIN inválido.</div>
+    <div class="modal-actions">
+      <button class="btn" id="resetCancel">Fechar</button>
+      <button class="btn danger" id="resetOk">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = "ip042_oitiva_state_v1";
+  const ORG_PIN = "0426";
+
+  const SUSPECTS = [
+    {
+      id: "saulo",
+      name: "Prof. Saulo R. O. Vital",
+      role: "Docente Geologia UFPB • Hotel Encosta da Serra (4,8 km)",
+      questions: [
+        {
+          q: "Professor, que número de bota de trilha o senhor trouxe nesta viagem e onde ela está agora?",
+          a: "\"Calço BR 41, doutor — a mesma bota bege que sempre uso em campo. Está limpa dentro do meu quarto 304 no Hotel Encosta da Serra, podem conferir! Mas olha... nas duas trilhas eu quase não pisei em barro solto no dia 3 porque faltei à parte da manhã.\"",
+          note: "Escrivão: confirmou numeração BR 41 sem hesitar. Demonstra nervosismo apenas ao mencionar a manhã de 03/12."
+        },
+        {
+          q: "O telefone com final 4419 registrou diversas trocas de mensagem com o senhor durante a viagem. Quem é?",
+          a: "\"Eita... doutor, isso aí é da minha vida pessoal! Não tem absolutamente nada a ver com essa droga. É uma... uma amiga antiga aqui do Crato. Eu vou acabar perdendo meu casamento se isso sair no processo.\"",
+          note: "Escrivão: rubor súbito; abaixa a voz e olha para a porta antes de admitir que o contato não pertence à turma da UFPB."
+        },
+        {
+          q: "Às 07h32 de ontem (03/12), o senhor mandou mensagem cancelando a manhã dizendo estar passando mal. Qual médico ou farmácia procurou?",
+          a: "\"Não fui a farmácia nenhuma, tomei um chá no quarto mesmo... espera, ou... na verdade eu só dormi até tarde pra descansar das dores no estômago. Não tem receita nem nota fiscal pra mostrar, não.\"",
+          note: "Escrivão: contradição leve na narrativa do mal-estar; evita olhar diretamente ao mencionar o período da manhã de 03/12."
+        }
+      ]
+    },
+    {
+      id: "catarina",
+      name: "Catarina Sousa de Lucena",
+      role: "Discente Ciências Biológicas UFPB • Chácara (Sala / Quarto 1)",
+      questions: [
+        {
+          q: "Enquanto estava na sala por volta das duas da manhã, qual foi exatamente o som que você ouviu vindo de fora?",
+          a: "\"Eu tava de cabeça quente com os comandos do Xubuntu e cheia de muriçoca, aí não prestei atenção em relógio... mas perto das duas ouvi um baque abafado pro lado de trás da casa, tipo coisa batendo ou alguém escorregando, e logo depois um silêncio estranho. Achei que fosse cachorro ou gato no quintal.\"",
+          note: "Escrivão: relato firme; confirma não ter ouvido a trava barulhenta da porta interna do corredor em nenhum momento."
+        },
+        {
+          q: "Que projeto é esse com '17 mil microRNAs' que aparece nos comandos do seu computador? Por que trabalhar nisso às 2h?",
+          a: "\"É revisão de literatura de Herpes e Alzheimer pro Prof. Sávio, de Bioinformática! Ele ficou lá em João Pessoa, mas me mandou instalar o Linux antes da volta. Eu não sei mexer nisso e o ChatGPT não parava de me mandar comando — eu juro que não tava apagando prova de crime nenhum!\"",
+          note: "Escrivão: coerência técnica com o terminal apreendido; mostra sinais genuínos de frustração com o computador."
+        },
+        {
+          q: "Entre 01h30 e 02h15, alguém saiu de qualquer quarto da chácara para a lavanderia pelo corredor?",
+          a: "\"Só a Duda! Ela passou com uns sacos azuis bem identificados às 01h40 pra guardar umas amostras na geladeira da cozinha e voltou direto pro Quarto 1 antes das 01h50. Depois que abri o notebook, eu enxergava o corredor inteiro e não passou viva alma lá por dentro.\"",
+          note: "Escrivão: o ângulo da mesa da sala descrito pela depoente confere integralmente com o croqui do imóvel."
+        }
+      ]
+    },
+    {
+      id: "palito",
+      name: "Francisco \"Palito\" Bezerra",
+      role: "Guia Local (61 anos) • Trilhas de 800 m e 2,6 km • Crato / CE",
+      questions: [
+        {
+          q: "Qual é o segredo para subir a trilha de 800 m e a de 2,6 km nesse ritmo e por que recusou entregar a garrafa térmica?",
+          a: "\"É só costume de serra, meu filho! Eu tenho minha misturinha antiga — café bem forte com mel do mato — que me mantém acordado e sem dor no peito. Não deixo ninguém beber nem mexer porque é receita minha, coisa pessoal. Mas se vier papel do juiz, paciência.\"",
+          note: "Escrivão: fecha instintivamente a pochete sobre a cintura ao falar da térmica e pigarreia duas vezes antes de responder."
+        },
+        {
+          q: "Como suas botas ficaram tão sujas de argila vermelha úmida se a trilha de ontem terminou no fim da tarde?",
+          a: "\"Oxi, barro da Chapada não seca em meia hora não! E depois que cheguei em casa ainda fui andar no quintal atrás do meu cachorro no escuro. Meu andar sempre foi meio torto desse lado direito por causa de um tombo antigo — qualquer um daqui do Pinto Madeira sabe.\"",
+          note: "Escrivão: justifica com rapidez o barro úmido e o desgaste no lado direito; voz visivelmente mais tensa."
+        },
+        {
+          q: "O senhor chegou a escrever algum bilhete, lista ou etiqueta para a turma durante os dois dias de trilha?",
+          a: "\"Escrever? Eu mal uso celular, doutor, escrevo só o prexiso! Nem sei direito o nome desses laboratórios chiques de universidade aí de vocês. Se botei papel foi só pra anotar horário de encontro e o servixo que ia comexar cedo.\"",
+          note: "Escrivão: ao assinar o canhoto do termo de entrega das botas, o depoente redigiu à margem a observação 'data proxima / servixo encerrado' usando a letra X no lugar de S/Ç."
+        }
+      ]
+    },
+    {
+      id: "bianca",
+      name: "Bianca Ferreira Lima",
+      role: "19 anos • Sobrinha de Dona Tereza • Namorada de Palito",
+      questions: [
+        {
+          q: "Você saiu de casa depois da uma da manhã nesta madrugada (04/12) e passou pela Av. Padre Cícero. O que foi fazer?",
+          a: "\"Fui... fui comprar coisas de casa que tavam faltando! Pilha pro controle, fita pra embrulho, saco pra lixo... essas coisas bestas de madrugada. Voltei rapidinho e fui dormir.\"",
+          note: "Escrivão: hesita por cerca de três segundos antes de enumerar os itens; evita detalhar qual controle precisava de pilhas AAA às 01h22."
+        },
+        {
+          q: "Quem além de Dona Tereza sabia a combinação de 4 dígitos do cadeado do portão dos fundos da chácara?",
+          a: "\"Olha, minha tia usa o mesmo número há anos porque esquece senha fácil. É... uma data de família, eu nem fico dizendo pra ninguém. Eu nunca passei isso pra estudante nenhum.\"",
+          note: "Escrivão: não nega diretamente ter passado a combinação a pessoas fora do grupo de estudantes; torce repetidamente a alça da bolsa."
+        },
+        {
+          q: "Por que o seu telefone trocou registro de contato com a linha do bairro Seminário por volta das 02h05 da madrugada?",
+          a: "\"As antenas aqui no Crato vivem malucas, doutor! Do Pinto Madeira até lá nem é tão longe assim. E o Palito me ligou só pra dizer que tava sem sono — eu tava dormindo e apago tudo do celular porque a memória vive cheia.\"",
+          note: "Escrivão: afirma estar dormindo, mas admite ter atendido e apagado o histórico recente por falta de memória no aparelho."
+        }
+      ]
+    },
+    {
+      id: "duda",
+      name: "Duda (M. Eduarda Tenório)",
+      role: "Discente Ciências Biológicas UFPB • Chácara (Quarto 1)",
+      questions: [
+        {
+          q: "O que exatamente você colocou na geladeira às 01h40 da madrugada? Chegou a ver alguma mala rasgada na lavanderia?",
+          a: "\"Eram só duas amostras do LAB-DSE nos sacos azuis oficiais com etiqueta impressa! Eu coloquei na prateleira de baixo da geladeira porque tava quente. Não abri a porta da lavanderia em nenhum momento, e o trinco interno dela faz um barulhão quando abre.\"",
+          note: "Escrivão: relato objetivo; confirma que a etiqueta dos pacotes apreendidos difere totalmente dos sacos oficiais do laboratório."
+        },
+        {
+          q: "Como você explica a caneta roxa e o marca-texto amarelo achados perto do corredor da lavanderia?",
+          a: "\"Foi culpa minha! Às 23h a gente tava jogando na sala e eu dei um esbarrão feio no estojo da Catarina. As coisas dela rolaram longe pro corredor e a gente só achou parte na hora porque tava todo mundo morrendo de sono.\"",
+          note: "Escrivão: corrobora integralmente a versão apresentada por Catarina sobre o material escolar no corredor."
+        },
+        {
+          q: "Você notou algum comportamento estranho do guia Palito ou do Prof. Saulo durante as duas trilhas?",
+          a: "\"O Palito tava com um gás absurdo — parecia que tinha tomado cinco energéticos! E nunca deixava ninguém chegar perto daquela garrafinha térmica escura na pochete. Já o Prof. Saulo parecia super avoado no celular no dia 3, parecia que queria sumir dali logo.\"",
+          note: "Escrivão: observação espontânea consistente com a postura defensiva de ambos nos respectivos termos."
+        }
+      ]
+    },
+    {
+      id: "luana",
+      name: "Luana",
+      role: "Discente Ciências Biológicas UFPB • Testemunha (Quarto 3)",
+      questions: [
+        {
+          q: "Você ouviu barulho no cadeado dos fundos às 01h55 e passos às 02h02. O som foi de pessoa entrando pela casa ou pelo portão externo?",
+          a: "\"Cem por cento pelo portão externo! Minha janela dá direto pro quintal de barro. Eu ouvi o clique metálico baixinho do cadeado por volta das 01h55, depois passos pesados no barro. A porta interna da lavanderia, que tem um trinco rangendo muito alto, não abriu nenhuma vez!\"",
+          note: "Escrivão: detalhe acústico relevante para descartar passagem pela área interna da chácara."
+        },
+        {
+          q: "Descreva exatamente a tosse ou qualquer outro som que a pessoa fez ao sair às 02h02.",
+          a: "\"Não foi uma tosse de jovem resfriado não, doutor — era uma tosse bem seca, funda e arranhada, igual quem tá sem fôlego depois de andar rápido: deu dois acessos curtos e sumiu no escuro pra Travessa do Cajueiro. Dava pra ouvir a respiração puxando pesado.\"",
+          note: "Escrivão: a testemunha imita um pigarro seco seguido de duas tosses curtas e ofegantes."
+        },
+        {
+          q: "Pela janela do Quarto 3 você conseguiu ver o rosto ou alguma peça de roupa do vulto?",
+          a: "\"Tava um breu lá fora, só consegui perceber que não era alguém baixinho — era um vulto curvado, andando apressado, carregando ou puxando algo próximo do corpo perto das 02h02. Quando cheguei a levantar pra acender a luz do quarto, já não tinha mais ninguém no quintal.\"",
+          note: "Escrivão: visibilidade noturna reduzida no quintal confirma ausência de identificação facial direta."
+        }
+      ]
+    },
+    {
+      id: "julia",
+      name: "Júlia",
+      role: "Discente Ciências Biológicas UFPB • Planilha da Viagem (Quarto 1)",
+      questions: [
+        {
+          q: "O que exatamente o guia Palito perguntou a você depois da trilha de 2,6 km na Colina do Horto?",
+          a: "\"Ele me perguntou duas vezes a mesma coisa, o que eu achei estranho! Primeiro se o ônibus saía mesmo às 04h00 em ponto sem atrasar, e depois se a gente ia passar por algum posto da Polícia Rodoviária Federal na estrada voltando pra João Pessoa e se eles revistavam o bagageiro.\"",
+          note: "Escrivão: a depoente apresenta anotação no bloco de horários feita logo após a trilha de 03/12."
+        },
+        {
+          q: "A mala preta com o zíper rasgado pertencia a você ou a alguma colega? Onde ela estava antes de dormir?",
+          a: "\"Era a mala reserva da turma com roupa extra e toalha molhada que a gente usou nas trilhas. Quando voltamos do jantar às 00h06, empilhamos ela e mais duas mochilas na varanda dos fundos pra facilitar o embarque de madrugada. O zíper tava inteirinho naquela hora!\"",
+          note: "Escrivão: confirma que a mala estava intacta por volta das 00h06 de 04/12."
+        },
+        {
+          q: "Alguém do ônibus da UFPB ou do grupo tinha contato direto com a família da Dona Tereza aqui no Crato?",
+          a: "\"Ninguém! A gente nem conhecia o Crato direito — a viagem era pra Teixeira e o Prof. Saulo mudou tudo em cima da hora. Só a Dona Tereza e o pessoal da família dela cuidavam da chácara; o guia Palito parecia bem à vontade por lá quando veio buscar a gente pra trilha.\"",
+          note: "Escrivão: descarta vínculo prévio entre as discentes e moradores locais da Travessa do Cajueiro."
+        }
+      ]
+    }
+  ];
+
+  const params = new URLSearchParams(window.location.search);
+  const viewRaw = (params.get("v") || "").toLowerCase();
+
+  const topOrg = document.getElementById("topOrg");
+  const topTitle = document.getElementById("topTitle");
+  const topSub = document.getElementById("topSub");
+  const app = document.getElementById("app");
+  const footerAction = document.getElementById("footerAction");
+
+  function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+
+  function buildPlayer({ id, label, src, fallbackDur, note }) {
+    const heights = [18,32,22,48,30,62,42,76,55,34,68,84,48,26,58,72,38,24,66,52,30,78,60,40,28,70,44,36,54,24];
+    const bars = heights.map((h, i) => `<span style="height:${Math.round(h * 0.34)}px" data-i="${i}"></span>`).join("");
+    return `
+      <div class="player" id="pl_${id}">
+        <div class="player-top">
+          <span><span class="rec-dot" id="dot_${id}"></span>${label}</span>
+          <span id="stat_${id}">PRONTO</span>
+        </div>
+        <div class="wave" id="wave_${id}">${bars}</div>
+        <div class="player-controls">
+          <button class="btn-play" id="btn_${id}" aria-label="Reproduzir ou pausar">▶</button>
+          <div class="seek-wrap">
+            <input type="range" id="seek_${id}" min="0" max="1000" value="0">
+            <div class="time-row">
+              <span id="cur_${id}">00:00</span>
+              <span id="dur_${id}">${fallbackDur}</span>
+            </div>
+          </div>
+        </div>
+        <audio id="aud_${id}" preload="metadata" playsinline>
+          <source src="${src}" type="audio/mpeg">
+        </audio>
+        <div class="audio-err" id="err_${id}">
+          Não foi possível carregar o áudio. Verifique a conexão do aparelho ou recarregue a página.
+        </div>
+        ${note ? `<div class="note-box">${note}</div>` : ""}
+      </div>
+    `;
+  }
+
+  function wirePlayer(id) {
+    const aud = document.getElementById("aud_" + id);
+    const btn = document.getElementById("btn_" + id);
+    const seek = document.getElementById("seek_" + id);
+    const cur = document.getElementById("cur_" + id);
+    const dur = document.getElementById("dur_" + id);
+    const dot = document.getElementById("dot_" + id);
+    const stat = document.getElementById("stat_" + id);
+    const err = document.getElementById("err_" + id);
+    const bars = Array.from(document.querySelectorAll("#wave_" + id + " span"));
+
+    function updateWave(frac) {
+      const idx = Math.floor(frac * bars.length);
+      bars.forEach((b, i) => {
+        b.classList.toggle("played", i < idx);
+        b.classList.toggle("active", i === idx && !aud.paused);
+      });
+    }
+
+    aud.addEventListener("loadedmetadata", () => {
+      dur.textContent = fmtTime(aud.duration);
+    });
+    aud.addEventListener("error", () => {
+      err.style.display = "block";
+      stat.textContent = "ERRO";
+    });
+    aud.addEventListener("timeupdate", () => {
+      if (!aud.duration) return;
+      const f = aud.currentTime / aud.duration;
+      seek.value = Math.round(f * 1000);
+      cur.textContent = fmtTime(aud.currentTime);
+      updateWave(f);
+    });
+    aud.addEventListener("play", () => {
+      btn.textContent = "❚❚";
+      dot.classList.add("playing");
+      stat.textContent = "REPRODUZINDO";
+      // Pause other players
+      document.querySelectorAll("audio").forEach(a => { if (a !== aud) a.pause(); });
+    });
+    aud.addEventListener("pause", () => {
+      btn.textContent = "▶";
+      dot.classList.remove("playing");
+      stat.textContent = aud.currentTime > 0 ? "PAUSADO" : "PRONTO";
+      updateWave(aud.duration ? aud.currentTime / aud.duration : 0);
+    });
+    aud.addEventListener("ended", () => {
+      btn.textContent = "▶";
+      dot.classList.remove("playing");
+      stat.textContent = "CONCLUÍDO";
+      updateWave(1);
+    });
+    btn.addEventListener("click", () => {
+      err.style.display = "none";
+      if (aud.paused) {
+        aud.play().catch(() => { err.style.display = "block"; });
+      } else {
+        aud.pause();
+      }
+    });
+    seek.addEventListener("input", () => {
+      if (!aud.duration) return;
+      aud.currentTime = (seek.value / 1000) * aud.duration;
+    });
+  }
+
+  // ===== VIEW: BRIEFING =====
+  function renderBriefing() {
+    topOrg.textContent = "Delegacia Regional do Crato • Seção de Entorpecentes";
+    topTitle.textContent = "Briefing de Abertura — #00";
+    topSub.textContent = "Registro de voz do Delegado Titular • 04/12/2026";
+    app.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="badge">Áudio Oficial</span>
+          <span style="font-size:10px; color:#9ba2af;">GRAVADOR #00</span>
+        </div>
+        <div class="meta-grid">
+          <div><span class="meta-lbl">Autoridade</span><span class="meta-val">Del. Marcelo V. Andrade</span></div>
+          <div><span class="meta-lbl">Matrícula</span><span class="meta-val">91.204-8 • PCCE</span></div>
+          <div><span class="meta-lbl">Data / Hora</span><span class="meta-val">04/12/2026 • 03h55</span></div>
+          <div><span class="meta-lbl">Procedimento</span><span class="meta-val">IP nº 042/2026</span></div>
+        </div>
+        ${buildPlayer({
+          id: "brief",
+          label: "briefing_delegado.mp3",
+          src: "audios/briefing_delegado.mp3",
+          fallbackDur: "00:40",
+          note: "Ouça com o volume alto antes de iniciar a leitura do Dossiê Principal. Todos os autos físicos encontram-se organizados na pasta da mesa."
+        })}
+      </div>
+      <a class="portal-link" href="?v=o">
+        <span class="badge">Acesso direto</span>
+        <h3>Ir para Terminal de Oitiva Complementar</h3>
+        <p>1 pergunta única disponível por pessoa presente no Crato (as demais opções são apagadas).</p>
+      </a>
+    `;
+    wirePlayer("brief");
+  }
+
+  // ===== VIEW: CATARINA AUDIO =====
+  function renderCatarina() {
+    topOrg.textContent = "PEFOCE Cariri • Extração de Mídia Digital";
+    topTitle.textContent = "Áudio WhatsApp — Catarina Sousa";
+    topSub.textContent = "Aparelho apreendido na Sala Principal • Anexo ao Termo (pág. 14)";
+    app.innerHTML = `
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="badge">Mídia Autêntica</span>
+          <span style="font-size:10px; color:#9ba2af;">HASH OK</span>
+        </div>
+        <div class="meta-grid">
+          <div><span class="meta-lbl">Titular</span><span class="meta-val">Catarina S. de Lucena</span></div>
+          <div><span class="meta-lbl">Equipamento</span><span class="meta-val">Samsung • Xubuntu 26.04</span></div>
+          <div><span class="meta-lbl">Origem</span><span class="meta-val">WhatsApp • Áudio Original</span></div>
+          <div><span class="meta-lbl">Status</span><span class="meta-val">Verificação de Contexto</span></div>
+        </div>
+        <div style="font-size:10.5px; color:#c8ced8; margin-bottom:4px; font-weight:700;">FAIXA 01 — INSTALAÇÃO DO LINUX / TERMINAL (PRINCIPAL)</div>
+        ${buildPlayer({
+          id: "cat1",
+          label: "catarina_xubuntu.mp3",
+          src: "audios/catarina_xubuntu.mp3",
+          fallbackDur: "00:50",
+          note: "Áudio enviado pela discente relatando dificuldade com comandos no terminal Linux instalado para pesquisa acadêmica."
+        })}
+      </div>
+      <div class="card">
+        <div style="font-size:10.5px; color:#c8ced8; margin-bottom:4px; font-weight:700;">FAIXA 02 — RECORTE ADICIONAL (\"COMANDOS INFINITOS\")</div>
+        ${buildPlayer({
+          id: "cat2",
+          label: "catarina_xubuntu_extra.mp3",
+          src: "audios/catarina_xubuntu_extra.mp3",
+          fallbackDur: "00:27",
+          note: "Continuação localizada na mídia do aparelho: queixa direta sobre a repetição de comandos de checagem."
+        })}
+      </div>
+    `;
+    wirePlayer("cat1");
+    wirePlayer("cat2");
+  }
+
+  // ===== VIEW: CELLEBRITE 02:05 (UNLISTED — NO LINKS FROM OTHER VIEWS) =====
+  function renderCellebrite() {
+    topOrg.textContent = "Cellebrite UFED Physical Analyzer • Relatório #042-C";
+    topTitle.textContent = "Áudio Apagado Recuperado";
+    topSub.textContent = "Cache de voz reconstruído • Sigilo Judicial (Mandado nº 118/2026)";
+    app.innerHTML = `
+      <div class="card" style="border-top-color:#e23636; background:#121316;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="badge" style="background:rgba(184,41,41,0.2);">EXCLUSÃO REVERTIDA</span>
+          <span style="font-size:10px; color:#e68080;">ERB: CRATO-SEMINÁRIO</span>
+        </div>
+        <div class="meta-grid">
+          <div><span class="meta-lbl">Arquivo</span><span class="meta-val">PTT-20261204-WA0009</span></div>
+          <div><span class="meta-lbl">Registro</span><span class="meta-val">04/12/2026 • 02:05</span></div>
+          <div><span class="meta-lbl">Origem</span><span class="meta-val">(88) 99412-6100</span></div>
+          <div><span class="meta-lbl">Destino</span><span class="meta-val">(88) 99304-1604</span></div>
+        </div>
+        ${buildPlayer({
+          id: "cell",
+          label: "RECONSTRUÇÃO • 02:05",
+          src: "audios/palito_0205.mp3",
+          fallbackDur: "00:18",
+          note: "Transcrição automática indisponível devido à perda parcial de metadados na exclusão. Recomenda-se escuta atenta com áudio limpo (ou fones) e cotejo com os depoimentos físicos."
+        })}
+      </div>
+    `;
+    wirePlayer("cell");
+  }
+
+  // ===== VIEW: SINGLE-SHOT INTERROGATION TERMINAL =====
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+  function saveState(st) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+
+  let pendingChoice = null;
+
+  function renderOitiva() {
+    topOrg.textContent = "SISP-Cariri • Sala de Oitiva Complementar";
+    topTitle.textContent = "Interrogatório Único";
+    topSub.textContent = "Cada depoente responde a apenas UMA pergunta. Escolha com rigor.";
+
+    const state = loadState();
+    const usedCount = Object.keys(state).length;
+
+    let html = `
+      <div class="progress-strip">
+        <span>Oitivas realizadas: <strong>${usedCount} / ${SUSPECTS.length}</strong></span>
+        <span class="badge ${usedCount === SUSPECTS.length ? "" : "ok"}">${usedCount === SUSPECTS.length ? "COTA ESGOTADA" : "PROTOCOLO ATIVO"}</span>
+      </div>
+      <div class="q-warn" style="margin-bottom:13px;">
+        <strong>REGRA DE CUSTÓDIA:</strong> Ao confirmar uma pergunta a qualquer pessoa abaixo, <u>as outras duas opções desaparecem permanentemente</u>. Anote as informações no Quadro de Dedução (pág. 24).
+      </div>
+    `;
+
+    SUSPECTS.forEach((s, idx) => {
+      const chosenIdx = state[s.id];
+      const hasAnswered = (typeof chosenIdx === "number" && s.questions[chosenIdx]);
+      const cardClass = "suspect-card" + (hasAnswered ? " locked" : "") + (idx === 0 && !usedCount ? " open" : "");
+
+      html += `<div class="${cardClass}" id="sc_${s.id}">`;
+      html += `
+        <div class="suspect-head" data-toggle="${s.id}">
+          <div>
+            <div class="suspect-name">${s.name}</div>
+            <div class="suspect-role">${s.role}</div>
+          </div>
+          <div>
+            ${hasAnswered
+              ? `<span class="badge">Encerrada</span>`
+              : `<span class="badge ok">1 pergunta</span>`}
+          </div>
+        </div>
+        <div class="suspect-body">
+      `;
+
+      if (hasAnswered) {
+        const chosen = s.questions[chosenIdx];
+        html += `
+          <div class="stamp-closed">Oitiva encerrada • Demais perguntas bloqueadas</div>
+          <div class="asked-box"><strong>Pergunta realizada (${["A","B","C"][chosenIdx]}):</strong><br>${chosen.q}</div>
+          <div class="answer-box">
+            ${chosen.a}
+            <div class="answer-note">${chosen.note}</div>
+          </div>
+        `;
+      } else {
+        html += `<div class="q-warn">Selecione <strong>apenas uma</strong> pergunta. Após confirmar, as outras duas serão descartadas.</div>`;
+        s.questions.forEach((item, qi) => {
+          html += `
+            <button class="q-btn" data-suspect="${s.id}" data-q="${qi}">
+              <span class="q-letter">${["A","B","C"][qi]}</span>
+              <span>${item.q}</span>
+            </button>
+          `;
+        });
+      }
+
+      html += `</div></div>`;
+    });
+
+    app.innerHTML = html;
+
+    // Bind toggles
+    document.querySelectorAll("[data-toggle]").forEach(el => {
+      el.addEventListener("click", () => {
+        const card = document.getElementById("sc_" + el.dataset.toggle);
+        card.classList.toggle("open");
+      });
+    });
+
+    // Bind question clicks
+    document.querySelectorAll("[data-suspect]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sId = btn.dataset.suspect;
+        const qi = Number(btn.dataset.q);
+        const s = SUSPECTS.find(x => x.id === sId);
+        pendingChoice = { sId, qi };
+        document.getElementById("confirmText").innerHTML =
+          `Você está prestes a fazer a <strong>única pergunta</strong> permitida a <strong>${s.name}</strong>. As outras duas opções serão descartadas e apagadas permanentemente desta sessão.`;
+        document.getElementById("confirmPreview").textContent = `"${s.questions[qi].q}"`;
+        document.getElementById("confirmModal").classList.add("show");
+      });
+    });
+
+    // Footer discreet reset button
+    footerAction.innerHTML = `<button class="reset-link" id="openReset">Reiniciar sessão (organizador)</button>`;
+    document.getElementById("openReset").addEventListener("click", () => {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinErr").style.display = "none";
+      document.getElementById("resetModal").classList.add("show");
+    });
+  }
+
+  // ===== VIEW: DEFAULT PORTAL (NO LINK TO CELLEBRITE 02:05!) =====
+  function renderPortal() {
+    topOrg.textContent = "Polícia Civil do Ceará • IP 042/2026";
+    topTitle.textContent = "Operação Chapada do Araripe";
+    topSub.textContent = "Selecione um anexo digital liberado nos autos";
+    app.innerHTML = `
+      <a class="portal-link" href="?v=b">
+        <span class="badge">Abertura • Pág. 2</span>
+        <h3>Briefing do Delegado (#00)</h3>
+        <p>Gravação de rádio passando o caso antes da abertura da pasta física.</p>
+      </a>
+      <a class="portal-link" href="?v=o">
+        <span class="badge">Seção 02 • Pág. 9</span>
+        <h3>Terminal de Oitiva Complementar</h3>
+        <p>Interrogatório único: escolha apenas 1 pergunta por depoente.</p>
+      </a>
+      <a class="portal-link" href="?v=k">
+        <span class="badge">Anexo • Pág. 14</span>
+        <h3>Áudio WhatsApp — Catarina Sousa</h3>
+        <p>Mídia extraída referente ao terminal Xubuntu e comandos de pesquisa.</p>
+      </a>
+      <div class="note-box">
+        Demais mídias sigilosas permanecem lacradas nos envelopes físicos e são acessadas exclusivamente por QR Code próprio.
+      </div>
+    `;
+  }
+
+  // Modal listeners
+  document.getElementById("confirmCancel").addEventListener("click", () => {
+    pendingChoice = null;
+    document.getElementById("confirmModal").classList.remove("show");
+  });
+  document.getElementById("confirmOk").addEventListener("click", () => {
+    if (!pendingChoice) return;
+    const st = loadState();
+    st[pendingChoice.sId] = pendingChoice.qi;
+    saveState(st);
+    const keepOpenId = pendingChoice.sId;
+    pendingChoice = null;
+    document.getElementById("confirmModal").classList.remove("show");
+    renderOitiva();
+    const card = document.getElementById("sc_" + keepOpenId);
+    if (card) {
+      card.classList.add("open");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+
+  document.getElementById("resetCancel").addEventListener("click", () => {
+    document.getElementById("resetModal").classList.remove("show");
+  });
+  document.getElementById("resetOk").addEventListener("click", () => {
+    const val = document.getElementById("pinInput").value.trim();
+    if (val === ORG_PIN) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      document.getElementById("resetModal").classList.remove("show");
+      renderOitiva();
+    } else {
+      document.getElementById("pinErr").style.display = "block";
+    }
+  });
+
+  // Router
+  if (viewRaw === "b" || viewRaw === "briefing") {
+    renderBriefing();
+  } else if (viewRaw === "k" || viewRaw === "catarina") {
+    renderCatarina();
+  } else if (viewRaw === "c" || viewRaw === "cellebrite") {
+    renderCellebrite();
+  } else if (viewRaw === "o" || viewRaw === "oitiva") {
+    renderOitiva();
+  } else {
+    renderPortal();
+  }
+})();
+</script>
+</body>
+</html>
